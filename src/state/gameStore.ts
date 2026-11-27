@@ -143,6 +143,11 @@ function applyActionCardEffect(
       if (character?.id === "antonin" && raw > lastSquareId) {
         updated.isDead = true;
         extra = "Score dépassé — votre personnage meurt.";
+      } else if (raw === lastSquareId) {
+        // A card never wins the game: arriving exactly on the finish is reserved for a dice
+        // roll, so the pawn stops one square short instead of ending the game on a card.
+        updated.position = lastSquareId - 1;
+        extra = "Une carte ne fait pas gagner : vous vous arrêtez juste avant l'arrivée.";
       } else {
         updated.position = boundedMove(updated.position, card.effect.amount);
       }
@@ -382,7 +387,9 @@ export const useGameStore = create<GameState>((set, get) => ({
         }
 
         const { players: resolved, reveal, player: finalPlayer } = resolveSquare(currentMoved, current, multiplier, actionCard, eventCard);
-        const winnerId = finalPlayer.position === lastSquareId ? finalPlayer.id : get().winnerId;
+        // Only the dice landing itself can win — a card/square effect that moves the pawn
+        // afterwards never ends the game (see the "advance" case in applyActionCardEffect).
+        const winnerId = currentMoved.position === lastSquareId ? finalPlayer.id : get().winnerId;
 
         // A card/square effect (Action-card advance, "retour à la case départ") can move the
         // pawn again beyond where it just walked to — apply that move now, so it's visible,
