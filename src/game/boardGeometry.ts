@@ -14,16 +14,20 @@ export interface BoardLayoutConfig {
   marginX: number;
   startY: number;
   rowGap: number;
+  /** The finish medallion is far bigger than a square, so it gets its own spot below the
+   *  last row instead of the next slot in the snake (which would hide the square before it). */
+  finish: { x: number; y: number };
 }
 
 export const defaultBoardConfig: BoardLayoutConfig = {
-  count: 68,
+  count: 67,
   viewBoxWidth: 360,
-  viewBoxHeight: 1860,
+  viewBoxHeight: 2090,
   cols: 5,
   marginX: 50,
   startY: 70,
   rowGap: 130,
+  finish: { x: 180, y: 1940 },
 };
 
 /**
@@ -32,10 +36,10 @@ export const defaultBoardConfig: BoardLayoutConfig = {
  * matching the creator's reference board rather than a spiral.
  */
 export function generateBoardPoints(config: BoardLayoutConfig = defaultBoardConfig): SquarePoint[] {
-  const { count, cols, marginX, viewBoxWidth, startY, rowGap } = config;
+  const { count, cols, marginX, viewBoxWidth, startY, rowGap, finish } = config;
   const colGap = (viewBoxWidth - marginX * 2) / (cols - 1);
   const points: SquarePoint[] = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count - 1; i++) {
     const row = Math.floor(i / cols);
     const colInRow = i % cols;
     const leftToRight = row % 2 === 0;
@@ -46,6 +50,7 @@ export function generateBoardPoints(config: BoardLayoutConfig = defaultBoardConf
       angle: leftToRight ? 0 : 180,
     });
   }
+  points.push({ ...finish, angle: 0 });
   return points;
 }
 

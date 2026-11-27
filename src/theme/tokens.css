@@ -10,6 +10,9 @@
   --color-teal: #4d7d75;         /* secondary, positive type only */
   --color-teal-deep: #3a5f58;
 
+  --color-action: #a8432f;       /* action squares — ring and "A" badge */
+  --color-event: #2f5f8f;        /* event squares — ring and "É" badge */
+
   --color-paper: #efe9dc;        /* die face, reveal-card surface */
   --color-paper-deep: #ded6c3;
   --color-paper-shadow: #c2b593; /* aged vignette edge — board field only */

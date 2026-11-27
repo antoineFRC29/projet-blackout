@@ -20,7 +20,7 @@ import styles from "./BoardScreen.module.css";
 
 const points = generateBoardPoints();
 const lastIndex = squares.length - 1;
-const { viewBoxHeight: H } = defaultBoardConfig;
+const { viewBoxWidth: W, viewBoxHeight: H } = defaultBoardConfig;
 
 const pawnOffsets = [
   { x: 0, y: 0 },
@@ -154,7 +154,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
           className={styles.boardInner}
           animate={{ scale: isResolving ? fitScale : 1 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          style={{ transformOrigin: "top center" }}
+          style={{ transformOrigin: "top center", aspectRatio: `${W} / ${H}` }}
         >
           <BoardScene points={points} />
           {squares.map((square, i) => (

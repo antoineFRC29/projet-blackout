@@ -29,7 +29,6 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onDismiss}
         >
           <motion.div
             className={`${styles.card} ${illustration ? styles.cardIllustrated : ""}`}
@@ -37,7 +36,6 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 12, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
           >
             {illustration ? (
               <img src={illustration} alt="" className={styles.illustration} />

@@ -62,7 +62,6 @@
 .boardInner {
   position: relative;
   width: 100%;
-  aspect-ratio: 360 / 1860;
 }
 
 .boardInner svg {

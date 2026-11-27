@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LobbyScreen } from "./components/Lobby/LobbyScreen";
 import { CharacterPickScreen } from "./components/Pick/CharacterPickScreen";
 import { CardDrawScreen } from "./components/Draw/CardDrawScreen";
 import { RevealScreen } from "./components/Reveal/RevealScreen";
 import { BoardScreen } from "./components/Board/BoardScreen";
 import { useGameStore } from "./state/gameStore";
+import { restoreSession, saveSession, type Phase } from "./state/persistence";
+import { useWakeLock } from "./hooks/useWakeLock";
 import type { Player } from "./game/types";
-
-type Phase = "lobby" | "pick" | "draw" | "summary" | "board";
 
 function resetRoster(players: Player[]): Player[] {
   return players.map((p) => ({
@@ -24,8 +24,18 @@ function resetRoster(players: Player[]): Player[] {
 }
 
 function App() {
-  const [phase, setPhase] = useState<Phase>("lobby");
-  const [roster, setRoster] = useState<Player[]>([]);
+  // Read once, before the first render, so a resumed game never flashes the lobby.
+  const [saved] = useState(restoreSession);
+  const [phase, setPhase] = useState<Phase>(saved?.phase ?? "lobby");
+  const [roster, setRoster] = useState<Player[]>(saved?.roster ?? []);
+
+  useEffect(() => {
+    const save = () => saveSession(phase, roster);
+    save();
+    return useGameStore.subscribe(save);
+  }, [phase, roster]);
+
+  useWakeLock(phase !== "lobby");
 
   function endGame(players: Player[]) {
     setRoster(resetRoster(players));

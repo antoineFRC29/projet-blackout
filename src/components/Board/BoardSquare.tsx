@@ -40,7 +40,10 @@ export function BoardSquare({ square, point, isHalo }: BoardSquareProps) {
     const art = square.type === "action" ? squareAction : squareEvent;
     return (
       <div className={`${styles.token} ${styles[square.type]} ${isHalo ? styles.halo : ""}`} style={position}>
-        <img src={art} alt="" className={styles.medallion} />
+        <img src={art} alt={square.type === "action" ? "Case action" : "Case événement"} className={styles.medallion} />
+        <span className={styles.kind} aria-hidden="true">
+          {square.type === "action" ? "A" : "É"}
+        </span>
         <span className={styles.number}>{square.id}</span>
       </div>
     );
