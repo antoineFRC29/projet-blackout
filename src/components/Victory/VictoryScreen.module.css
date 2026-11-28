@@ -1,0 +1,233 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 45%, rgba(104, 60, 20, 0.97) 0%, rgba(34, 18, 8, 0.98) 52%, #0b0604 100%);
+}
+
+.screen > :not(.rays):not(.shower) {
+  position: relative;
+}
+
+/* Slowly turning shafts of light behind the winner's card. */
+.rays {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(rgba(255, 206, 110, 0.17) 0deg 7deg, transparent 7deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 42%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 42%);
+  animation: turn 40s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shower {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  top: -30px;
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  /* Two showers, then it stops: no endless animation draining the battery. */
+  animation-name: fall;
+  animation-timing-function: cubic-bezier(0.35, 0.1, 0.65, 1);
+  animation-iteration-count: 2;
+}
+
+.coin {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c2, #e0b040 45%, #8a5f14);
+  box-shadow: inset 0 0 0 2px rgba(122, 82, 16, 0.75);
+}
+
+.ruby {
+  background: linear-gradient(135deg, #ff9a8c, #b3231c 45%, #5c0d0a);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.sapphire {
+  background: linear-gradient(135deg, #a9d4ff, #25507a 45%, #0f2540);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate3d(1, 1, 0, 0deg);
+  }
+  50% {
+    transform: translate(var(--sway), 55svh) rotate3d(1, 1, 0, 360deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 112svh) rotate3d(1, 1, 0, 720deg);
+  }
+}
+
+.ribbon {
+  width: min(300px, 86vw);
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
+}
+
+.ribbon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ribbon path {
+  fill: var(--color-action);
+  stroke: var(--color-brass-light);
+  stroke-width: 3;
+}
+
+.ribbon h2 {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  letter-spacing: 0.08em;
+  color: var(--button-text);
+}
+
+.card {
+  min-height: 0;
+  flex: 0 1 auto;
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #f6e2a4 0%, #a97f2e 30%, #6d4c18 55%, #e6c472 80%, #8a6420 100%);
+  box-shadow: 0 0 0 2px var(--color-ink), 0 0 50px rgba(255, 196, 90, 0.55), 0 26px 50px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.card img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(74vw, 340px);
+  max-height: 50svh;
+  border-radius: 18px;
+}
+
+/* A single glint sweeping across the card once it has landed. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-120%);
+  animation: glint 1s ease-in-out 1.2s 1 forwards;
+  pointer-events: none;
+}
+
+@keyframes glint {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.05;
+  color: var(--color-brass-light);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.player {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-on-ground);
+}
+
+.button {
+  width: min(320px, 100%);
+  min-height: 54px;
+  flex-shrink: 0;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
+  font-family: var(--font-display);
+  font-size: 27px;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-brass-light);
+  outline-offset: 3px;
+}
+
+@media (max-height: 640px) {
+  .screen {
+    gap: 8px;
+  }
+
+  .ribbon {
+    height: 44px;
+  }
+
+  .ribbon h2 {
+    font-size: 30px;
+  }
+
+  .card img {
+    max-height: 44svh;
+  }
+
+  .name {
+    font-size: 25px;
+  }
+
+  .player {
+    margin-top: 0;
+    font-size: 15px;
+  }
+
+  .button {
+    min-height: 44px;
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .card::after {
+    animation: none;
+  }
+
+  .shower {
+    display: none;
+  }
+}

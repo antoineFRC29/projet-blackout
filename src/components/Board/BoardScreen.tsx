@@ -16,10 +16,10 @@ import { PowerChoiceOverlay } from "../PowerChoice/PowerChoiceOverlay";
 import { CharactersOverlay } from "../Characters/CharactersOverlay";
 import { ConfirmDialog } from "../Confirm/ConfirmDialog";
 import { Logo } from "../Logo/Logo";
+import { VictoryScreen } from "../Victory/VictoryScreen";
 import styles from "./BoardScreen.module.css";
 
 const points = generateBoardPoints();
-const lastIndex = squares.length - 1;
 const { viewBoxWidth: W, viewBoxHeight: H } = defaultBoardConfig;
 
 /** In board units, relative to a lone pawn's spot above its square. */
@@ -67,7 +67,6 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const currentPlayer = players[currentPlayerIndex];
   const winner = players.find((p) => p.id === winnerId);
-  const winnerCharacter = winner ? getCharacter(winner.characterId) : undefined;
   const currentCharacter = getCharacter(currentPlayer.characterId);
 
   const powerReady = isPowerReady(currentPlayer, currentCharacter);
@@ -185,20 +184,6 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
             })}
           </motion.div>
         </div>
-
-        {winner && (
-          <div className={styles.winOverlay}>
-            <div className={styles.winCard}>
-              {winnerCharacter && <img src={winnerCharacter.token} alt="" className={styles.winToken} />}
-              <p className={styles.winTitle}>{winnerCharacter?.name ?? winner.name} gagne !</p>
-              <p className={styles.winSubtitle}>{winner.name}</p>
-              <p className={styles.winBody}>Case {lastIndex} atteinte la première.</p>
-              <button type="button" className={styles.newGameBtn} onClick={() => onEndGame(players)}>
-                Nouvelle partie
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       <footer className={styles.footer} onClick={skipWalk}>
@@ -218,6 +203,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
       <CardRevealOverlay reveal={flavorReveal} onDismiss={dismissFlavorReveal} priority />
       <MalusChoiceOverlay malus={pendingMalus} players={players} onChoose={chooseMalusTarget} />
       <PowerChoiceOverlay choice={pendingPowerChoice} players={players} onChoose={choosePowerTarget} />
+      {winner && <VictoryScreen winner={winner} onNewGame={() => onEndGame(players)} />}
       <CharactersOverlay open={showCharacters} onClose={() => setShowCharacters(false)} />
       <ConfirmDialog
         open={showQuitConfirm}

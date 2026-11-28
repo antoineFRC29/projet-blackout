@@ -238,9 +238,7 @@ function resolveSquare(
       }
       break;
     }
-    case "finish":
-      reveal = { kind: "positive", title: "Victoire !", body: `${characterName(player)} atteint la dernière case !` };
-      break;
+    // "finish" has no reveal card: the victory screen takes over as soon as the walk ends.
   }
 
   all = all.map((p) => (p.id === updated.id ? updated : p));

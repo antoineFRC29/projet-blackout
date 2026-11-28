@@ -46,7 +46,6 @@ Both decks are drawn like a real card deck (shuffled, no repeats until the deck'
   - Automatic (triggered by the roll or by landing on a square, no button): Basile, Antoine, Étienne, T-Max, Pierre, Lucien, Loïc.
 
   This is Claude's interpretation of the creator-approved text, not confirmed final — most button powers were simplified to "usable once per game, before rolling," which isn't literally what any of their texts say (e.g. Carl's "à tout moment"); worth the creator confirming or adjusting the rhythm per character. Céssou is the one exception already running on his card's own cadence: unlocks after 5 of his own turns, then recharges 5 turns after each use. The full roster is browsable from the Lobby before a game starts, and now also from the in-game Rules Overlay's "i" button. Open items for the creator to confirm:
-  - Jules's duel die-count reads "chacun en lançant é" (likely a typo, vs. Erwann's mirrored power which says "2" — read for now as "2 dice each," reusing the game's own 2d6 roll).
   - Antonin's "votre personnage meurt" is now wired to the jeu-de-l'oie bounce-back rule above: an overshoot kills him instead of bouncing (pawn removed from the board entirely, skipped for the rest of the game) — matches his source doc's "Le jeton disparait et le personnage devient grisé" note.
   - Basile's source doc note "(Effet visuel sur la case, halo autours de la case concernée" is now implemented as a pulsing amber glow on whatever square he currently occupies.
 

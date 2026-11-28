@@ -51,11 +51,9 @@ import carlToken from "../assets/characters/tokens/carl.webp";
  * Button-triggered ("Pouvoir" button, `hasInGamePower: true`, once per game,
  * before rolling, greyed out for everyone else):
  * - cessou: pulls the current leader back onto his square.
- * - jules/erwann: mutual dice-duel + swap-places. The two descriptions
- *   disagree on the duel's die count (Jules: "chacun en lançant é" — looks
- *   like a typo for a digit; Erwann: "chacun en lançant 2") — worth the
- *   creator double-checking. Implemented as each side rolling the normal
- *   2d6, higher total wins and swaps places, tie = no effect.
+ * - jules/erwann: mutual dice-duel + swap-places, each side rolling two dice (the
+ *   source file says "chacun en lançant 2" for both); higher total wins and swaps
+ *   places, tie = no effect.
  * - carl: arms a +28 bonus that folds into (and is consumed by) his very
  *   next roll, rather than teleporting 28 squares immediately.
  * - corentin: opens a target picker, swaps position with whoever is chosen.
@@ -100,7 +98,7 @@ export const characters: Character[] = [
     name: "Jules le Galant",
     color: "#d6a066",
     power:
-      "«Erwann, tu vas pas voter Hugues Capet ?! » — Si le personnage « Erwann » est dans la partie alors il peut le convier à un duel de dé (chacun en lançant é). Si Jules gagne ce duel, il échange de place avec Erwann.",
+      "«Erwann, tu vas pas voter Hugues Capet ?! » — Si le personnage « Erwann » est dans la partie alors il peut le convier à un duel de dé (chacun en lançant 2). Si Jules gagne ce duel, il échange de place avec Erwann.",
     image: julesCard,
     token: julesToken,
     hasInGamePower: true,
