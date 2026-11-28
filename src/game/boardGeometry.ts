@@ -19,16 +19,20 @@ export interface BoardLayoutConfig {
   finish: { x: number; y: number };
 }
 
+/** All board sizes are expressed in these units; CSS scales them with the board's width. */
 export const defaultBoardConfig: BoardLayoutConfig = {
   count: 67,
-  viewBoxWidth: 360,
-  viewBoxHeight: 2090,
-  cols: 5,
+  viewBoxWidth: 366,
+  viewBoxHeight: 2520,
+  cols: 4,
   marginX: 50,
-  startY: 70,
-  rowGap: 130,
-  finish: { x: 180, y: 1940 },
+  startY: 82,
+  rowGap: 132,
+  finish: { x: 183, y: 2374 },
 };
+
+/** How far a U-turn at the end of a row bulges out past its two squares. */
+const TURN_BULGE = 58;
 
 /**
  * Classic jeu-de-l'oie "snake" track: squares run in rows that alternate
@@ -54,28 +58,22 @@ export function generateBoardPoints(config: BoardLayoutConfig = defaultBoardConf
   return points;
 }
 
-/**
- * Smooth Catmull-Rom spline through the squares, converted to cubic Bezier
- * segments — this is what gives the track its curved "snake" turns at each
- * row end instead of sharp right angles.
- */
-export function pathThroughPoints(points: SquarePoint[]): string {
+/** The road drawn under the squares: straight rows, round U-turns, a last bend to the finish. */
+export function trackPath(points: SquarePoint[]): string {
   if (points.length === 0) return "";
-  if (points.length === 1) return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-
-  const d: string[] = [`M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`];
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i - 1] ?? points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
-    d.push(
-      `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
-    );
+  const n = (v: number) => v.toFixed(1);
+  let d = `M${n(points[0].x)} ${n(points[0].y)}`;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a.y === b.y) {
+      d += `H${n(b.x)}`;
+    } else if (Math.abs(a.x - b.x) < 1) {
+      const out = a.angle === 0 ? TURN_BULGE : -TURN_BULGE;
+      d += `C${n(a.x + out)} ${n(a.y)} ${n(b.x + out)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`;
+    } else {
+      d += `C${n(a.x + TURN_BULGE)} ${n(a.y)} ${n(b.x)} ${n(a.y + TURN_BULGE)} ${n(b.x)} ${n(b.y)}`;
+    }
   }
-  return d.join(" ");
+  return d;
 }

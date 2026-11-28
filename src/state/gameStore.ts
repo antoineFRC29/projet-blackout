@@ -230,6 +230,10 @@ function resolveSquare(
           kind: "action",
           title: `« ${actionCard.title} »`,
           body: result.extra ? `${actionCard.text} ${result.extra}` : actionCard.text,
+          move:
+            updated.position === square.id
+              ? undefined
+              : { from: square.id, to: updated.position, characterId: updated.characterId },
         };
       }
       break;

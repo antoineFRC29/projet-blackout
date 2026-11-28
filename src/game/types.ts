@@ -80,6 +80,8 @@ export interface EventCard {
 export type RevealKind = "action" | "event" | "positive" | "negative" | "info";
 
 export interface Reveal {
+  /** Set when an Action card moved the pawn: shown on the card as "from → to". */
+  move?: { from: number; to: number; characterId: string | null };
   kind: RevealKind;
   title: string;
   body: string;

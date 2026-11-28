@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 11, 14, 0.7);
+  background: rgba(16, 9, 4, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -12,7 +12,9 @@
 
 .card {
   width: min(320px, 100%);
-  background: var(--color-paper);
+  background: var(--parchment);
+  color: var(--color-ink);
+  border: 3px solid var(--color-amber);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 24px 22px 20px;
@@ -21,8 +23,7 @@
 
 .title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
+  font-size: 23px;
   color: var(--color-ink);
   margin-bottom: 8px;
 }
@@ -30,7 +31,7 @@
 .body {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.45;
   color: var(--text-on-paper-soft);
   margin-bottom: 20px;
@@ -45,13 +46,13 @@
 .confirmBtn {
   width: 100%;
   padding: 13px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-amber);
-  color: var(--color-paper);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 14.5px;
+  font-size: 19px;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
 }
 
 .confirmBtn:active {
@@ -66,5 +67,5 @@
   color: var(--text-on-paper-soft);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15.5px;
 }

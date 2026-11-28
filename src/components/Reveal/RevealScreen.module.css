@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--color-ground);
+  background: var(--wood);
 }
 
 .header {
@@ -17,8 +17,9 @@
 .kicker {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 13px;
-  color: var(--text-on-ground-soft);
+  font-size: 14.5px;
+  color: var(--text-on-ground);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .body {
@@ -41,7 +42,9 @@
   align-items: center;
   gap: 14px;
   padding: 14px;
-  background: var(--color-paper);
+  background: var(--parchment);
+  color: var(--color-ink);
+  border: 3px solid var(--color-amber);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-token);
 }
@@ -52,14 +55,13 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 2.5px solid var(--ring, var(--color-amber));
-  background: linear-gradient(150deg, #4a4f5c, #2c303a);
+  background: linear-gradient(150deg, #6b4a2a, #3a2415);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-on-ground);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 21px;
   overflow: hidden;
 }
 
@@ -79,22 +81,21 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 21px;
   color: var(--color-ink);
 }
 
 .realName {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-on-paper-soft);
 }
 
 .power {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-on-paper-soft);
   margin-top: 4px;
 }
@@ -114,13 +115,13 @@
 .continueBtn {
   width: 100%;
   padding: 15px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-amber);
-  color: var(--color-paper);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 21px;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
 }
 
 .continueBtn:active {

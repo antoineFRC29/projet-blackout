@@ -2,6 +2,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
   height: 100svh;
   overflow: hidden;
 }
@@ -11,116 +14,140 @@
   z-index: 5;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: max(14px, env(safe-area-inset-top)) 16px 12px;
-  background: linear-gradient(to bottom, var(--color-ground-deep), transparent);
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 12px 10px;
 }
 
-.headerActions {
-  position: absolute;
-  top: max(14px, env(safe-area-inset-top));
-  right: 16px;
+.topRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  padding: 0 2px;
 }
 
-.quitBtn {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(239, 233, 220, 0.22);
-  background: rgba(239, 233, 220, 0.06);
-  color: var(--text-on-ground-soft);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 11.5px;
-}
-
-.rulesBtn {
-  width: 28px;
-  height: 28px;
+.roundBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(239, 233, 220, 0.22);
-  background: rgba(239, 233, 220, 0.06);
-  color: var(--text-on-ground-soft);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-style: italic;
-  font-size: 13px;
+  border: 2px solid var(--color-amber);
+  background: #1d120b;
+  color: var(--color-brass-light);
+}
+
+.roundBtn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.roundBtn:active {
+  transform: translateY(1px);
+}
+
+/* The parchment map in its brass frame: the paper stays put while the track scrolls over it. */
+.mapFrame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  border: 3px solid var(--color-amber);
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 45% 35%, #f3e6c4 0%, #e3cd9c 55%, #b8975f 100%);
+  box-shadow: 0 0 0 3px #3a2415;
+}
+
+.mapFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(90, 56, 22, 0.55);
 }
 
 .boardScroll {
-  flex: 1;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  background: var(--color-paper-shadow);
 }
 
+/* The container every square and pawn sizes itself against (cqw). */
 .boardInner {
   position: relative;
   width: 100%;
+  container-type: inline-size;
 }
 
-.boardInner svg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
+/* Covers the whole screen, not just the map, so "Nouvelle partie" fits on small phones. */
 .winOverlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 18;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 32px;
+  padding: 24px;
+  background: rgba(16, 9, 4, 0.55);
 }
 
 .winCard {
-  background: var(--color-paper);
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--parchment);
+  color: var(--color-ink);
+  border: 4px solid var(--color-amber);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: 30px 26px;
+  box-shadow: 0 0 0 3px #3a2415, var(--shadow-card);
+  padding: 24px 26px;
+}
+
+.winToken {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--color-amber);
+  box-shadow: 0 0 0 6px rgba(255, 214, 102, 0.45);
+  margin-bottom: 12px;
 }
 
 .winTitle {
   font-family: var(--font-display);
-  font-size: 26px;
-  color: var(--color-ink);
-  margin-bottom: 2px;
+  font-size: 38px;
+  line-height: 1.05;
+  margin-bottom: 4px;
 }
 
 .winSubtitle {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--text-on-paper-soft);
-  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #7a2418;
+  margin-bottom: 6px;
 }
 
 .winBody {
-  font-family: var(--font-body);
-  font-weight: 600;
+  font-size: 16px;
   color: var(--text-on-paper-soft);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .newGameBtn {
   width: 100%;
-  padding: 13px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-amber);
-  color: var(--color-paper);
+  padding: 11px;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
+  font-size: 23px;
 }
 
 .newGameBtn:active {
@@ -133,8 +160,5 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--color-ground-deep), transparent);
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
 }
-

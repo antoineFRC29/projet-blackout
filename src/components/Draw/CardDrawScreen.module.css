@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--color-ground);
+  background: var(--wood);
 }
 
 .header {
@@ -17,9 +17,10 @@
 .progress {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 0.04em;
-  color: var(--text-on-ground-soft);
+  color: var(--text-on-ground);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .stage {
@@ -39,9 +40,12 @@
   text-align: center;
 }
 
+/* Shrinks on short screens so the whole card and the player's name stay visible. */
 .cardImage {
-  width: 100%;
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: max(200px, calc(100svh - 285px));
   display: block;
   border-radius: var(--radius-card);
   filter: drop-shadow(0 16px 28px rgba(4, 5, 8, 0.45));
@@ -60,8 +64,7 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 24px;
+  font-size: 31px;
   line-height: 1.2;
   color: var(--color-ink);
 }
@@ -77,18 +80,20 @@
 .forLabel {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: var(--text-on-ground-soft);
+  color: var(--text-on-ground);
   margin-bottom: 4px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .playerName {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 18.5px;
   color: var(--text-on-ground);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .footer {
@@ -102,13 +107,13 @@
   width: 100%;
   max-width: 300px;
   padding: 15px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-amber);
-  color: var(--color-paper);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 21px;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
 }
 
 .nextBtn:active {

@@ -1,4 +1,16 @@
-.logo {
+/* The home screen's centrepiece: as wide as the screen allows, smaller on short screens. */
+.sign {
   display: block;
-  width: auto;
+  width: min(94vw, 480px, 56svh);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 22px rgba(255, 176, 84, 0.22));
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  color: var(--color-brass-light);
+  text-shadow: 0 2px 0 #6b4a17, 0 4px 10px rgba(0, 0, 0, 0.8);
 }

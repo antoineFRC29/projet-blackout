@@ -22,16 +22,18 @@ const points = generateBoardPoints();
 const lastIndex = squares.length - 1;
 const { viewBoxWidth: W, viewBoxHeight: H } = defaultBoardConfig;
 
+/** In board units, relative to a lone pawn's spot above its square. */
 const pawnOffsets = [
   { x: 0, y: 0 },
-  { x: -19, y: -10 },
-  { x: 19, y: -10 },
-  { x: -19, y: 13 },
-  { x: 19, y: 13 },
-  { x: 0, y: -22 },
-  { x: -29, y: 3 },
-  { x: 29, y: 3 },
+  { x: -24, y: -8 },
+  { x: 24, y: -8 },
+  { x: -14, y: 18 },
+  { x: 14, y: 18 },
+  { x: 0, y: -26 },
+  { x: -26, y: 10 },
+  { x: 26, y: 10 },
 ];
+const noOffset = { x: 0, y: 0 };
 
 interface BoardScreenProps {
   onEndGame: (players: Player[]) => void;
@@ -62,8 +64,10 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   const [showCharacters, setShowCharacters] = useState(false);
   const [showQuitConfirm, setShowQuitConfirm] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const currentPlayer = players[currentPlayerIndex];
   const winner = players.find((p) => p.id === winnerId);
+  const winnerCharacter = winner ? getCharacter(winner.characterId) : undefined;
   const currentCharacter = getCharacter(currentPlayer.characterId);
 
   const powerReady = isPowerReady(currentPlayer, currentCharacter);
@@ -89,7 +93,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   }, [players]);
 
   // How many squares should stay visible on screen while a pawn is walking — enough
-  // to see the movement land (~1/3 of the board), not the whole 68-square track.
+  // to see the movement land, not the whole 67-square track.
   const VISIBLE_SQUARES_WHILE_WALKING = 20;
 
   // The scale that fits that many squares in the viewport — used to zoom the camera
@@ -98,11 +102,12 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+    const board = boardRef.current;
+    if (!el || !board) return;
     const measure = () => {
       const rowsVisible = VISIBLE_SQUARES_WHILE_WALKING / defaultBoardConfig.cols;
       const visibleViewBoxHeight = rowsVisible * defaultBoardConfig.rowGap;
-      const visiblePixelHeight = el.scrollWidth * (visibleViewBoxHeight / defaultBoardConfig.viewBoxWidth);
+      const visiblePixelHeight = board.offsetWidth * (visibleViewBoxHeight / W);
       setFitScale(Math.min(1, el.clientHeight / visiblePixelHeight));
     };
     measure();
@@ -112,14 +117,15 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+    const board = boardRef.current;
+    if (!el || !board) return;
     // The CSS scale animation shrinks content around the top-center origin without
     // changing the scroll container's own (unscaled) layout size — so the target
     // point's on-screen position has to be scaled down to match before centering.
     const scale = isResolving ? fitScale : 1;
     const point = points[currentPlayer.position];
     const containerHeight = el.clientHeight;
-    const boardPixelHeight = el.scrollWidth * (H / defaultBoardConfig.viewBoxWidth);
+    const boardPixelHeight = board.offsetWidth * (H / W);
     const targetY = (point.y / H) * boardPixelHeight * scale - containerHeight / 2;
     el.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
   }, [currentPlayer.position, currentPlayer.id, isResolving, fitScale]);
@@ -127,20 +133,20 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <div className={styles.headerActions}>
-          <button type="button" className={styles.quitBtn} onClick={() => setShowQuitConfirm(true)}>
-            Quitter
+        <div className={styles.topRow}>
+          <button type="button" className={styles.roundBtn} onClick={() => setShowCharacters(true)} aria-label="Les personnages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.2 3.2 0 0 1 0 6M18.5 14.8c1.8.8 2.7 2.6 3 5.2" />
+            </svg>
           </button>
-          <button
-            type="button"
-            className={styles.rulesBtn}
-            onClick={() => setShowCharacters(true)}
-            aria-label="Les personnages"
-          >
-            i
+          <Logo height={40} />
+          <button type="button" className={styles.roundBtn} onClick={() => setShowQuitConfirm(true)} aria-label="Quitter la partie">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
-        <Logo height={28} />
         <TurnBanner
           player={currentPlayer}
           hasPower={!!currentCharacter?.hasInGamePower}
@@ -150,37 +156,41 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
         />
       </header>
 
-      {/* A tap while the pawn is walking jumps straight to the result (a scroll doesn't count). */}
-      <div className={styles.boardScroll} ref={scrollRef} onClick={skipWalk}>
-        <motion.div
-          className={styles.boardInner}
-          animate={{ scale: isResolving ? fitScale : 1 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          style={{ transformOrigin: "top center", aspectRatio: `${W} / ${H}` }}
-        >
-          <BoardScene points={points} />
-          {squares.map((square, i) => (
-            <BoardSquare key={square.id} square={square} point={points[i]} isHalo={square.id === basileSquareId} />
-          ))}
-          {players.map((p) => {
-            const group = bySquare.get(p.position) ?? [];
-            const idx = group.findIndex((gp) => gp.id === p.id);
-            return (
-              <Pawn
-                key={p.id}
-                player={p}
-                points={points}
-                isActive={p.id === currentPlayer.id}
-                offset={pawnOffsets[idx] ?? { x: 0, y: 0 }}
-              />
-            );
-          })}
-        </motion.div>
+      <div className={styles.mapFrame}>
+        {/* A tap while the pawn is walking jumps straight to the result (a scroll doesn't count). */}
+        <div className={styles.boardScroll} ref={scrollRef} onClick={skipWalk}>
+          <motion.div
+            ref={boardRef}
+            className={styles.boardInner}
+            animate={{ scale: isResolving ? fitScale : 1 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "top center", aspectRatio: `${W} / ${H}` }}
+          >
+            <BoardScene points={points} />
+            {squares.map((square, i) => (
+              <BoardSquare key={square.id} square={square} point={points[i]} isHalo={square.id === basileSquareId} />
+            ))}
+            {players.map((p) => {
+              const group = bySquare.get(p.position) ?? [];
+              const idx = group.findIndex((gp) => gp.id === p.id);
+              return (
+                <Pawn
+                  key={p.id}
+                  player={p}
+                  points={points}
+                  isActive={p.id === currentPlayer.id}
+                  offset={pawnOffsets[idx] ?? noOffset}
+                />
+              );
+            })}
+          </motion.div>
+        </div>
 
         {winner && (
           <div className={styles.winOverlay}>
             <div className={styles.winCard}>
-              <p className={styles.winTitle}>{getCharacter(winner.characterId)?.name ?? winner.name} gagne !</p>
+              {winnerCharacter && <img src={winnerCharacter.token} alt="" className={styles.winToken} />}
+              <p className={styles.winTitle}>{winnerCharacter?.name ?? winner.name} gagne !</p>
               <p className={styles.winSubtitle}>{winner.name}</p>
               <p className={styles.winBody}>Case {lastIndex} atteinte la première.</p>
               <button type="button" className={styles.newGameBtn} onClick={() => onEndGame(players)}>

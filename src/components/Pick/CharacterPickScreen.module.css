@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--color-ground);
+  background: var(--wood);
 }
 
 .header {
@@ -18,8 +18,9 @@
 .kicker {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 13px;
-  color: var(--text-on-ground-soft);
+  font-size: 14.5px;
+  color: var(--text-on-ground);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .kicker strong {
@@ -47,18 +48,18 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: rgba(239, 233, 220, 0.05);
-  border: 1px solid rgba(239, 233, 220, 0.12);
+  background: rgba(23, 14, 8, 0.88);
+  border: 1px solid rgba(201, 162, 74, 0.55);
   border-radius: var(--radius-card);
   font-family: inherit;
 }
 
 .card:not(:disabled):active {
-  background: rgba(239, 233, 220, 0.1);
+  background: var(--color-ground-light);
 }
 
 .cardTaken {
-  opacity: 0.35;
+  opacity: 0.5;
 }
 
 .avatar {
@@ -67,7 +68,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 2.5px solid var(--ring, var(--color-amber));
-  background: linear-gradient(150deg, #2c303a, #1c1f28);
+  background: linear-gradient(150deg, #6b4a2a, #3a2415);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,15 +93,14 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-on-ground);
 }
 
 .power {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.4;
   color: var(--text-on-ground-soft);
 }
@@ -114,7 +114,7 @@
   flex-shrink: 0;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-on-ground-soft);

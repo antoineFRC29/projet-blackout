@@ -73,6 +73,21 @@ components:
 
 # Design System: Projet Blackout
 
+## Current visual system: "Taverne" (fourteenth pass — supersedes everything below where they differ)
+
+The creator validated a mockup that replaces the dark minimal chrome with one tavern world on every screen. The older sections below are kept as history for behaviour and rationale; their colours, type, board styling, dice, logo and card styling no longer apply.
+
+- **Home screen:** one continuous picture (`src/assets/lobby-tavern.webp`): the creator's tavern scene (from the Action card art) across the full screen width, melting into a blurred, darker echo of itself behind the controls — no wood here (it switches to `cover` on wide screens). Near-opaque dark panels sit behind every control, and the illustrated sign, cut out along its own outline, is the centrepiece (about 94% of a phone's width).
+- **App icon:** the jewelled "B" cut from the creator's sign, alone and large on a plain dark warm ground — no medallion or ring, on the creator's direction (`public/pwa-*.png`, `maskable-512.png` with extra margin for Android masks, `apple-touch-icon.png`; `favicon-64.png` is the bare letter on transparency).
+- **Materials:** a generated seamless plank texture with grain, knots and forged nails (`src/assets/wood.webp`, lit and vignetted through `--wood`), aged parchment (`--parchment`) for the map, cards and dialogs, brass (`--color-amber`, `--color-brass-light`) for frames and rings.
+- **Colour meaning:** moss = gain, ochre = give away, wax red = Action, lapis blue = Event. Primary buttons are red wax with a brass edge (`--button-*`); on Event cards they turn blue.
+- **Type:** Pirata One for titles, numbers and buttons (single weight; `font-synthesis: none`), Alegreya Sans 500/700/800 for text. Latin subsets only.
+- **Logo:** brass "Blackout" lettering everywhere (`Logo`), except the home screen which shows the creator's illustrated sign (`variant="sign"`).
+- **Board:** four squares per row, drawn road with round U-turns, finish medallion on its own spot below the last row. Every size is in board units (366 across, `cqw` in CSS), so proportions hold on any screen; the board is capped at 520px wide. Gain squares show a mug and the amount, give squares "Donne" and the amount, Action/Event squares keep the creator's medallions with a coloured ring and a "11 · Action" ribbon. One small monochrome ink drawing (clinking flutes, chalice, bottle and glass, spilled glass) sits between rows. Start has no caption: its medallion names itself.
+- **Dice:** two bone dice with pips, no caption; only the "Total" line.
+- **Cards:** brass frame, cropped card artwork, deck ribbon, quote and effect on parchment; Action cards that move the pawn show "from → to" (`Reveal.move`). Bonus, malus and power reveals use the same frame with a seal or the character's card. Short screens (≤640px tall) use a compact size.
+- **Medallion and character art** are trimmed to transparent circles / rounded cards (no white fringe); originals remain in `Fichier Cartes/`.
+
 ## Overview
 
 **Creative North Star: "One Owned Accent on a Quiet Ground"**

@@ -1,6 +1,7 @@
 import { motion, useAnimation } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ROLL_DURATION_MS } from "../../game/motion";
+import { DieFace } from "./DieFace";
 import styles from "./Die.module.css";
 
 interface DieProps {
@@ -58,20 +59,21 @@ export function Die({ values, isRolling, isResolving, showTotal, total, disabled
         onClick={handleRoll}
         disabled={disabled}
         aria-label="Lancer les dés"
+        data-values={displayValues.join(",")}
       >
         <motion.span
           className={styles.die}
           animate={{ opacity: isResolving ? 0 : 1 }}
           transition={{ duration: 0.25 }}
         >
-          {displayValues[0]}
+          <DieFace value={displayValues[0]} />
         </motion.span>
         <motion.span
           className={styles.die}
           animate={{ opacity: isResolving ? 0 : 1 }}
           transition={{ duration: 0.25 }}
         >
-          {displayValues[1]}
+          <DieFace value={displayValues[1]} />
         </motion.span>
       </motion.button>
       <motion.span

@@ -2,31 +2,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .diceRow {
   display: flex;
-  gap: 8px;
-  padding: 0;
+  gap: 22px;
+  padding: 2px 24px;
   border: none;
   background: none;
 }
 
 .die {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--color-ground-deep);
-  border: 1px solid rgba(239, 233, 220, 0.14);
-  box-shadow: var(--shadow-token);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 22px;
-  color: var(--color-amber);
+  display: block;
+  width: 66px;
+  height: 66px;
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.6));
+}
+
+.die:nth-child(1) {
+  rotate: -9deg;
+}
+
+.die:nth-child(2) {
+  rotate: 11deg;
 }
 
 /* Lets a tap on the greyed-out dice reach the footer, which skips the current walk. */
@@ -35,12 +34,13 @@
 }
 
 .diceRow:disabled .die {
-  opacity: 0.55;
+  filter: brightness(0.62) drop-shadow(0 6px 5px rgba(0, 0, 0, 0.6));
 }
 
 .total {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 15px;
-  color: var(--color-amber);
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--color-brass-light);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }

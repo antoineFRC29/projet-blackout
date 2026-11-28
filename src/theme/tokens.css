@@ -1,38 +1,51 @@
 :root {
-  /* Ink & Amber — dark, muted strategy; one owned matte accent on a near-black ground */
-  --color-ground: #14161d;       /* ink-navy — dominant ground */
-  --color-ground-deep: #0c0d12;  /* deeper panels, event tokens */
-  --color-ground-light: #1c1f28; /* subtle lift for inactive chips */
+  /* Taverne — wood table, brass fittings, aged parchment; red wax for actions, lapis for events */
+  --color-ground: #24160d;
+  --color-ground-deep: #170e08;
+  --color-ground-light: #3a2415;
 
-  --color-amber: #c98a3e;        /* the one owned accent — CTAs, negative type, active state */
-  --color-amber-deep: #a06c2c;
+  --color-amber: #c9a24a;        /* brass — frames, rings, highlights */
+  --color-amber-deep: #7a5718;
+  --color-brass-light: #ecd79a;
 
-  --color-teal: #4d7d75;         /* secondary, positive type only */
-  --color-teal-deep: #3a5f58;
+  --color-teal: #3f5f2e;         /* moss — positive squares only */
+  --color-teal-deep: #2c4420;
+  --color-give: #8a4a0c;         /* ochre — "donne" squares */
+  --color-action: #8e2f22;
+  --color-event: #25507a;
 
-  --color-action: #a8432f;       /* action squares — ring and "A" badge */
-  --color-event: #2f5f8f;        /* event squares — ring and "É" badge */
+  --color-paper: #efe0ba;
+  --color-paper-deep: #e0c996;
+  --color-paper-shadow: #b8975f;
 
-  --color-paper: #efe9dc;        /* die face, reveal-card surface */
-  --color-paper-deep: #ded6c3;
-  --color-paper-shadow: #c2b593; /* aged vignette edge — board field only */
+  --color-ink: #2a1a10;
 
-  --color-ink: #14161a;          /* text on paper/light surfaces */
-
-  --text-on-ground: #efe9dc;
-  --text-on-ground-soft: #8b8779;
+  --text-on-ground: #f1e2bd;
+  --text-on-ground-soft: #c7ad7c;
   --text-on-paper: var(--color-ink);
-  --text-on-paper-soft: #59564a;
+  --text-on-paper-soft: #54401f;
 
-  --font-display: "Sora", "Sora Fallback", ui-sans-serif, sans-serif;
-  --font-body: "Manrope", "Manrope Fallback", ui-sans-serif, sans-serif;
-  --font-rune: "Pirata One", "Sora Fallback", serif; /* board-square numerals only — matches the card banners' blackletter feel */
+  /* Candlelight from above and darkened edges over a seamless plank texture. */
+  --wood: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 176, 84, 0.2), transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.55) 100%),
+    url("../assets/wood.webp") top center / 360px 540px repeat,
+    var(--color-ground);
+  --parchment: radial-gradient(ellipse at 50% 30%, #f7ebca 0%, #e8d3a2 70%, #cfb37a 100%);
+
+  --button-bg: linear-gradient(180deg, #9a3a27, #641a12);
+  --button-text: #fff0c8;
+  --button-border: 2px solid var(--color-brass-light);
+  --button-shadow: 0 0 0 2px #4a2f18, 0 5px 10px rgba(40, 15, 3, 0.45);
+
+  --font-display: "Pirata One", serif;
+  --font-body: "Alegreya Sans", ui-sans-serif, sans-serif;
+  --font-rune: "Pirata One", serif;
 
   --radius-token: 12px;
   --radius-card: 18px;
 
-  --shadow-token: 0 6px 16px -6px rgba(2, 2, 3, 0.6);
-  --shadow-card: 0 20px 44px -18px rgba(1, 1, 2, 0.7);
+  --shadow-token: 0 6px 16px -6px rgba(20, 8, 0, 0.7);
+  --shadow-card: 0 22px 48px -14px rgba(0, 0, 0, 0.8);
 
   color-scheme: dark;
 }

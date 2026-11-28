@@ -45,7 +45,7 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <Logo height={80} />
+        <Logo variant="sign" />
         <div className={styles.headerLinks}>
           <button type="button" className={styles.rulesLink} onClick={() => setShowCharacters(true)}>
             Les personnages

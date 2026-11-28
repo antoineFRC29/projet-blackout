@@ -27,6 +27,11 @@ export function TurnBanner({ player, hasPower, powerDisabled, powerLabel, onUseP
         exit={{ opacity: 0, y: -10, scale: 0.94 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
       >
+        <span className={styles.avatar}>{character ? <img src={character.token} alt="" className={styles.avatarImg} /> : initial}</span>
+        <span className={styles.text}>
+          <span className={styles.kicker}>{character ? `${player.name}, à toi de jouer` : "À toi de jouer"}</span>
+          <span className={styles.name}>{displayName}</span>
+        </span>
         {hasPower && (
           <button
             type="button"
@@ -36,15 +41,11 @@ export function TurnBanner({ player, hasPower, powerDisabled, powerLabel, onUseP
             aria-label={powerLabel}
             title={powerLabel}
           >
-            ⚡
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 2L5 13.5h6L10 22l9-12.5h-6z" />
+            </svg>
           </button>
         )}
-        <span className={styles.avatar}>{character ? <img src={character.token} alt="" className={styles.avatarImg} /> : initial}</span>
-        <span className={styles.text}>
-          <span className={styles.kicker}>À toi de jouer</span>
-          <span className={styles.name}>{displayName}</span>
-          {character && <span className={styles.realName}>{player.name}</span>}
-        </span>
       </motion.div>
     </AnimatePresence>
   );

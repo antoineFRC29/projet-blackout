@@ -1,9 +1,30 @@
+/* One continuous picture: the tavern across the full screen width, melting into a blurred,
+   darker echo of itself behind the controls (both baked into lobby-tavern.webp). */
 .screen {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--color-ground);
+  background: linear-gradient(180deg, rgba(16, 9, 4, 0.58) 0%, rgba(16, 9, 4, 0.1) 22%, rgba(16, 9, 4, 0.28) 100%),
+    url("../../assets/lobby-tavern.webp") center top / 100% auto no-repeat,
+    #100904;
+}
+
+/* Wide screens: showing the full width would zoom far into the art, so it fills instead. */
+@media (min-aspect-ratio: 4/5) {
+  .screen {
+    background-size: auto, cover;
+    background-position: center, center 18%;
+  }
+}
+
+.header,
+.body,
+.footer {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  align-self: center;
 }
 
 .header {
@@ -21,15 +42,16 @@
 }
 
 .rulesLink {
-  border: none;
-  background: none;
-  padding: 4px 8px;
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: rgba(23, 14, 8, 0.82);
+  padding: 6px 16px;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12px;
-  color: var(--color-amber);
-  text-decoration: underline;
+  font-size: 13.5px;
+  color: var(--color-brass-light);
+  text-decoration: none;
   text-underline-offset: 2px;
+  border-radius: 999px;
 }
 
 .body {
@@ -44,10 +66,11 @@
 .empty {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 14px;
-  color: var(--text-on-ground-soft);
+  font-size: 15.5px;
+  color: var(--text-on-ground);
   text-align: center;
   padding: 32px 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .list {
@@ -64,8 +87,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px 8px 8px 8px;
-  background: rgba(239, 233, 220, 0.05);
-  border: 1px solid rgba(239, 233, 220, 0.12);
+  background: rgba(23, 14, 8, 0.82);
+  border: 1px solid rgba(201, 162, 74, 0.55);
   border-radius: var(--radius-card);
 }
 
@@ -75,21 +98,20 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--color-ground-light);
-  background: linear-gradient(150deg, #2c303a, #1c1f28);
+  background: linear-gradient(150deg, #6b4a2a, #3a2415);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-on-ground);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .name {
   flex: 1;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--text-on-ground);
 }
 
@@ -119,12 +141,12 @@
   flex: 1;
   padding: 12px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(239, 233, 220, 0.18);
-  background: var(--color-ground-deep);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: rgba(16, 9, 4, 0.88);
   color: var(--text-on-ground);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .input::placeholder {
@@ -137,25 +159,28 @@
 
 .addBtn {
   padding: 0 18px;
-  border: none;
+  border: 1px solid rgba(201, 162, 74, 0.55);
   border-radius: 999px;
   background: var(--color-ground-light);
   color: var(--text-on-ground);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .addBtn:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  color: var(--text-on-ground-soft);
+  background: rgba(23, 14, 8, 0.82);
 }
 
 .capNote {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
-  color: var(--text-on-ground-soft);
+  font-size: 13.5px;
+  color: var(--text-on-ground);
   text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .modePicker {
@@ -168,17 +193,18 @@
 .modeLabel {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12px;
-  color: var(--text-on-ground-soft);
+  font-size: 13.5px;
+  color: var(--text-on-ground);
   text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .modeToggle {
   display: flex;
   gap: 6px;
   padding: 4px;
-  background: rgba(239, 233, 220, 0.05);
-  border: 1px solid rgba(239, 233, 220, 0.12);
+  background: rgba(23, 14, 8, 0.82);
+  border: 1px solid rgba(201, 162, 74, 0.55);
   border-radius: 999px;
 }
 
@@ -188,15 +214,18 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-on-ground-soft);
+  color: var(--text-on-ground);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .modeBtnActive {
-  background: var(--color-amber);
-  color: var(--color-paper);
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
 }
 
 .footer {
@@ -210,17 +239,18 @@
 .startBtn {
   width: 100%;
   padding: 15px;
-  border: none;
-  border-radius: 999px;
-  background: var(--color-amber);
-  color: var(--color-paper);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 21px;
+  border: var(--button-border);
+  border-radius: 12px;
+  background: var(--button-bg);
+  box-shadow: var(--button-shadow);
+  color: var(--button-text);
 }
 
 .startBtn:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  filter: saturate(0.35) brightness(0.72);
 }
 
 .startBtn:not(:disabled):active {
@@ -230,6 +260,21 @@
 .helper {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 12px;
-  color: var(--text-on-ground-soft);
+  font-size: 13.5px;
+  color: var(--text-on-ground);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* Short phones: tighten the header so the character-assignment choice stays on screen. */
+@media (max-height: 600px) {
+  .header {
+    gap: 4px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+
+  .body {
+    gap: 10px;
+    padding-bottom: 8px;
+  }
 }

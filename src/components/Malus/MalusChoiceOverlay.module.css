@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 11, 14, 0.7);
+  background: rgba(16, 9, 4, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -11,11 +11,15 @@
 }
 
 .card {
+  max-height: 100%;
+  overflow-y: auto;
   width: min(340px, 100%);
   max-height: min(80svh, 560px);
   display: flex;
   flex-direction: column;
-  background: var(--color-paper);
+  background: var(--parchment);
+  color: var(--color-ink);
+  border: 3px solid var(--color-amber);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 28px 24px 24px;
@@ -27,7 +31,7 @@
   height: 48px;
   margin: 0 auto 14px;
   border-radius: 14px;
-  background: var(--color-amber);
+  background: var(--color-give);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -38,12 +42,12 @@
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: var(--color-ink);
+  background: var(--button-text);
 }
 
 .title {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -53,8 +57,7 @@
 
 .body {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 26px;
   line-height: 1.35;
   color: var(--text-on-paper);
   margin-bottom: 18px;
@@ -76,15 +79,15 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border: 1px solid rgba(20, 22, 26, 0.08);
+  border: 1px solid rgba(42, 26, 16, 0.08);
   border-radius: 999px;
-  background: rgba(20, 22, 26, 0.03);
+  background: rgba(42, 26, 16, 0.03);
   font-family: inherit;
   text-align: left;
 }
 
 .option:active {
-  background: rgba(20, 22, 26, 0.08);
+  background: rgba(42, 26, 16, 0.08);
 }
 
 .avatar {
@@ -93,14 +96,13 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--ring, var(--color-amber));
-  background: linear-gradient(150deg, #4a4f5c, #2c303a);
+  background: linear-gradient(150deg, #6b4a2a, #3a2415);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-on-ground);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 14px;
+  font-size: 18px;
   overflow: hidden;
 }
 
@@ -114,6 +116,6 @@
 .name {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--color-ink);
 }
