@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { Player } from "../../game/types";
+import { useGameStore } from "../../state/gameStore";
 import { getCharacter } from "../../game/characters";
 import { defaultBoardConfig, type SquarePoint } from "../../game/boardGeometry";
 import { HOP_DURATION_MS, MAX_WALK_MS } from "../../game/motion";
@@ -54,6 +55,8 @@ export function Pawn({ player, points, isActive, offset }: PawnProps) {
   const character = getCharacter(player.characterId);
   const lastPosition = useRef(player.position);
   const walkId = useRef(0);
+  const walkSkips = useGameStore((s) => s.walkSkips);
+  const lastSkip = useRef(walkSkips);
   const [walk, setWalk] = useState<Walk>(() => buildWalk(0, player.position, player.position, points, offset));
 
   useEffect(() => {
@@ -65,9 +68,13 @@ export function Pawn({ player, points, isActive, offset }: PawnProps) {
     // StrictMode's dev-only double-invoke of this effect is harmless: worst case it computes
     // the same walk twice and re-applies it, rather than racing two animations that can
     // leave the hop sequence stuck (the imperative version of this hit exactly that bug).
-    setWalk(buildWalk(walkId.current, from, to, points, offset));
+    const next = buildWalk(walkId.current, from, to, points, offset);
+    // A skipped walk with nowhere new to go: finish it right away.
+    const skipped = walkSkips !== lastSkip.current;
+    lastSkip.current = walkSkips;
+    setWalk(skipped && from === to ? { ...next, duration: 0.12 } : next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [player.position, offset, points]);
+  }, [player.position, offset, points, walkSkips]);
 
   // "Le jeton disparait" — Antonin's token is removed from the board entirely once he dies.
   if (player.isDead) return null;

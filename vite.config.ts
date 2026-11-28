@@ -13,7 +13,8 @@ export default defineConfig({
         // Default globPatterns skip jpg — without this the character card/token
         // art (added as real image assets) would silently fall outside the
         // offline precache while everything else in the app stays available.
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
+        // .woff is only a fallback for browsers too old to run this app, so it isn't precached.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}'],
       },
       manifest: {
         name: 'Projet Blackout',

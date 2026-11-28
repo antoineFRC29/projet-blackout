@@ -3,7 +3,7 @@ import type { ActionCard, EventCard, Player, Reveal } from "../game/types";
 import { squares } from "../data/squares";
 import { actionCards, eventCards } from "../data/cards";
 import { getCharacter } from "../game/characters";
-import { HOP_DURATION_MS, WALK_BUFFER_MS, MAX_WALK_MS } from "../game/motion";
+import { HOP_DURATION_MS, MAX_WALK_MS, ROLL_DURATION_MS, WALK_BUFFER_MS } from "../game/motion";
 
 function randomFrom<T>(list: T[]): T {
   return list[Math.floor(Math.random() * list.length)];
@@ -26,6 +26,23 @@ function drawCard<T extends { id: string }>(deck: string[], all: T[]): { card: T
   const [id, ...rest] = remaining;
   const card = all.find((c) => c.id === id)!;
   return { card, deck: rest };
+}
+
+/** The timed step of the turn currently waiting (dice settling, pawn walking), kept so a
+ *  tap can run it early and a new game can drop it. */
+let pendingStep: { timer: number; run: () => void } | null = null;
+
+function schedule(run: () => void, ms: number) {
+  const timer = window.setTimeout(() => {
+    pendingStep = null;
+    run();
+  }, ms);
+  pendingStep = { timer, run };
+}
+
+function cancelPendingStep() {
+  if (pendingStep) window.clearTimeout(pendingStep.timer);
+  pendingStep = null;
 }
 
 function characterName(player: Player): string {
@@ -89,6 +106,10 @@ interface GameState {
   /** Shuffled draw order (remaining card ids) for Action/Event cards — reshuffled once exhausted. */
   actionDeck: string[];
   eventDeck: string[];
+  /** Counts skipped walks, so pawns know to jump straight to where they are heading. */
+  walkSkips: number;
+  /** Cuts the current pawn walk short; does nothing outside a walk. */
+  skipWalk: () => void;
   startGame: (players: Player[]) => void;
   rollDie: () => void;
   chooseMalusTarget: (targetId: string) => void;
@@ -238,8 +259,18 @@ export const useGameStore = create<GameState>((set, get) => ({
   flavorReveal: null,
   actionDeck: [],
   eventDeck: [],
+  walkSkips: 0,
+
+  skipWalk: () => {
+    if (!get().isResolving || !pendingStep) return;
+    const { run } = pendingStep;
+    cancelPendingStep();
+    set((state) => ({ walkSkips: state.walkSkips + 1 }));
+    run();
+  },
 
   startGame: (players) => {
+    cancelPendingStep();
     set({
       players,
       currentPlayerIndex: 0,
@@ -275,7 +306,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const rollA = 1 + Math.floor(Math.random() * 6);
     const rollB = 1 + Math.floor(Math.random() * 6);
-    window.setTimeout(() => {
+    schedule(() => {
       const { players, currentPlayerIndex, pendingDiceBonus } = get();
       const player = players[currentPlayerIndex];
       const character = getCharacter(player.characterId);
@@ -325,7 +356,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       // so the effect never appears before the walk has visibly finished. Capped at
       // MAX_WALK_MS so a big total (T-Max, Carl's +28) still reads as a brisk move.
       const walkMs = Math.min(squaresCrossed * HOP_DURATION_MS, MAX_WALK_MS) + WALK_BUFFER_MS;
-      window.setTimeout(() => {
+      schedule(() => {
         const { players: current } = get();
         const currentMoved = current.find((p) => p.id === moved.id) ?? moved;
 
@@ -398,14 +429,14 @@ export const useGameStore = create<GameState>((set, get) => ({
         if (extraSquares > 0) {
           set({ players: resolved, actionDeck, eventDeck });
           const extraWalkMs = Math.min(extraSquares * HOP_DURATION_MS, MAX_WALK_MS) + WALK_BUFFER_MS;
-          window.setTimeout(() => {
+          schedule(() => {
             set({ isResolving: false, reveal, winnerId });
           }, extraWalkMs);
         } else {
           set({ isResolving: false, players: resolved, reveal, actionDeck, eventDeck, winnerId });
         }
       }, walkMs);
-    }, 650);
+    }, ROLL_DURATION_MS);
   },
 
   // From here down, every action uses the functional set(state => ...) form and reads

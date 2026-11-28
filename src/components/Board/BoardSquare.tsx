@@ -1,9 +1,9 @@
 import type { Square } from "../../game/types";
 import { defaultBoardConfig, type SquarePoint } from "../../game/boardGeometry";
-import squareStart from "../../assets/board/square-start.png";
-import squareFinish from "../../assets/board/square-finish.png";
-import squareAction from "../../assets/board/square-action.png";
-import squareEvent from "../../assets/board/square-event.png";
+import squareStart from "../../assets/board/square-start.webp";
+import squareFinish from "../../assets/board/square-finish.webp";
+import squareAction from "../../assets/board/square-action.webp";
+import squareEvent from "../../assets/board/square-event.webp";
 import styles from "./BoardSquare.module.css";
 
 interface BoardSquareProps {

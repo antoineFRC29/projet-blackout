@@ -1,4 +1,4 @@
-import logo from "../../assets/logo-blackout.png";
+import logo from "../../assets/logo-blackout.webp";
 import styles from "./Logo.module.css";
 
 interface LogoProps {

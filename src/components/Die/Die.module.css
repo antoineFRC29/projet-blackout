@@ -29,6 +29,11 @@
   color: var(--color-amber);
 }
 
+/* Lets a tap on the greyed-out dice reach the footer, which skips the current walk. */
+.diceRow:disabled {
+  pointer-events: none;
+}
+
 .diceRow:disabled .die {
   opacity: 0.55;
 }

@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import type { Reveal } from "../../game/types";
-import cardAction from "../../assets/board/card-action.png";
-import cardEvent from "../../assets/board/card-event.png";
+import { useTapGuard } from "../../hooks/useTapGuard";
+import cardAction from "../../assets/board/card-action.webp";
+import cardEvent from "../../assets/board/card-event.webp";
 import styles from "./CardRevealOverlay.module.css";
 
 interface CardRevealOverlayProps {
@@ -19,6 +20,7 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
   // card; a genuinely drawn Action/Event card shows its own art; anything else (goulée
   // amounts, "retour à la case départ") stays plain — no card justifies a picture there.
   const illustration = reveal ? reveal.image ?? cardArt[reveal.kind] : undefined;
+  const guard = useTapGuard(reveal);
 
   return (
     <AnimatePresence>
@@ -46,7 +48,7 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
             )}
             <p className={`${styles.title} ${reveal.kind === "event" ? styles.titleEvent : ""}`}>{reveal.title}</p>
             <p className={`${styles.body} ${reveal.kind === "event" ? styles.bodyEvent : ""}`}>{reveal.body}</p>
-            <button type="button" className={styles.button} onClick={onDismiss}>
+            <button type="button" className={styles.button} onClick={() => guard(onDismiss)}>
               Continuer
             </button>
           </motion.div>

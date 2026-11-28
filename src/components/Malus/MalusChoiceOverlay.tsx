@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import type { Player } from "../../game/types";
 import { getCharacter } from "../../game/characters";
+import { useTapGuard } from "../../hooks/useTapGuard";
 import styles from "./MalusChoiceOverlay.module.css";
 
 interface PendingMalus {
@@ -16,6 +17,7 @@ interface MalusChoiceOverlayProps {
 
 export function MalusChoiceOverlay({ malus, players, onChoose }: MalusChoiceOverlayProps) {
   const opponents = malus ? players.filter((p) => p.id !== malus.playerId) : [];
+  const guard = useTapGuard(malus);
 
   return (
     <AnimatePresence>
@@ -40,7 +42,7 @@ export function MalusChoiceOverlay({ malus, players, onChoose }: MalusChoiceOver
                 const character = getCharacter(p.characterId);
                 return (
                   <li key={p.id}>
-                    <button type="button" className={styles.option} onClick={() => onChoose(p.id)}>
+                    <button type="button" className={styles.option} onClick={() => guard(() => onChoose(p.id))}>
                       <span className={styles.avatar} style={{ "--ring": character?.color } as React.CSSProperties}>
                         {character ? (
                           <img src={character.token} alt="" className={styles.avatarImg} />

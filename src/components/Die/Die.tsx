@@ -1,5 +1,6 @@
 import { motion, useAnimation } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { ROLL_DURATION_MS } from "../../game/motion";
 import styles from "./Die.module.css";
 
 interface DieProps {
@@ -36,7 +37,7 @@ export function Die({ values, isRolling, isResolving, showTotal, total, disabled
       controls.start({
         rotate: [0, -12, 14, -8, 0],
         scale: [1, 1.08, 0.96, 1.04, 1],
-        transition: { duration: 0.65, ease: "easeInOut" },
+        transition: { duration: ROLL_DURATION_MS / 1000, ease: "easeInOut" },
       });
       // Numbers flick through random faces before settling on the real roll.
       const interval = window.setInterval(() => {

@@ -55,6 +55,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   const choosePowerTarget = useGameStore((s) => s.choosePowerTarget);
   const dismissReveal = useGameStore((s) => s.dismissReveal);
   const usePower = useGameStore((s) => s.usePower);
+  const skipWalk = useGameStore((s) => s.skipWalk);
   const dismissPowerResult = useGameStore((s) => s.dismissPowerResult);
   const dismissFlavorReveal = useGameStore((s) => s.dismissFlavorReveal);
 
@@ -149,11 +150,12 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
         />
       </header>
 
-      <div className={styles.boardScroll} ref={scrollRef}>
+      {/* A tap while the pawn is walking jumps straight to the result (a scroll doesn't count). */}
+      <div className={styles.boardScroll} ref={scrollRef} onClick={skipWalk}>
         <motion.div
           className={styles.boardInner}
           animate={{ scale: isResolving ? fitScale : 1 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: "top center", aspectRatio: `${W} / ${H}` }}
         >
           <BoardScene points={points} />
@@ -189,7 +191,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
         )}
       </div>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} onClick={skipWalk}>
         <Die
           values={dieValues}
           isRolling={isRolling}
