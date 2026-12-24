@@ -1,5 +1,5 @@
 /** How long the dice tumble before settling on the result. */
-export const ROLL_DURATION_MS = 500;
+export const ROLL_DURATION_MS = 600;
 
 /** Duration of a single square-to-square hop in the pawn's walking animation. */
 export const HOP_DURATION_MS = 180;

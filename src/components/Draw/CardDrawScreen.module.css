@@ -1,121 +1,128 @@
 .screen {
-  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   height: 100svh;
+  overflow: hidden;
   background: var(--wood);
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: max(28px, env(safe-area-inset-top)) 16px 8px;
+  padding: max(18px, env(safe-area-inset-top)) 16px 10px;
+  text-align: center;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  color: var(--color-brass-light);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .progress {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  color: var(--text-on-ground);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  margin-top: 2px;
+  font-size: var(--text-sm);
 }
 
 .stage {
   flex: 1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 8px 28px 16px;
-  overflow-y: auto;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* As large as the space left allows, in the cards' own proportions. */
+.deal {
+  width: min(84cqw, 340px, 65.5cqh);
+  aspect-ratio: 0.655;
+  padding: 0;
+  border: none;
+  background: none;
+  perspective: 1100px;
+}
+
+.deal:focus-visible {
+  outline: 3px solid var(--color-brass-light);
+  outline-offset: 5px;
 }
 
 .card {
-  width: min(320px, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-/* Shrinks on short screens so the whole card and the player's name stay visible. */
-.cardImage {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: max(200px, calc(100svh - 285px));
+  position: relative;
   display: block;
-  border-radius: var(--radius-card);
-  filter: drop-shadow(0 16px 28px rgba(4, 5, 8, 0.45));
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
 }
 
-.cardFallback {
+.face {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  height: 100%;
+  object-fit: fill;
+  border-radius: 16px;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.6);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.front {
+  transform: rotateY(180deg);
+}
+
+/* Room for the longest power is kept from the start, so nothing jumps when the card turns. */
+.power {
+  width: 100%;
+  max-width: 420px;
+  min-height: 7.4em;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-paper);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.characterName {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  line-height: 1.2;
-  color: var(--color-ink);
-}
-
-.divider {
-  width: 32px;
-  height: 2px;
-  border-radius: var(--radius-plate);
-  background: var(--ring, var(--color-amber));
-  margin: 20px 0 16px;
-}
-
-.forLabel {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text-on-ground);
-  margin-bottom: 4px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
-}
-
-.playerName {
-  font-family: var(--font-body);
-  font-weight: 700;
+  padding: 10px 20px 4px;
   font-size: var(--text-md);
-  color: var(--text-on-ground);
+  line-height: 1.28;
+  text-align: center;
+  text-wrap: pretty;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px 20px max(20px, env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 432px;
+  padding: 6px 16px max(14px, env(safe-area-inset-bottom));
 }
 
 .nextBtn {
   width: 100%;
-  max-width: 300px;
-  padding: 15px;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
+  min-height: 56px;
   border: var(--button-border);
   border-radius: var(--radius-plate);
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
 }
 
 .nextBtn:active {
   transform: translateY(1px);
+}
+
+@media (max-height: 600px) {
+  .header {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+
+  .power {
+    font-size: var(--text-sm);
+  }
+
+  .nextBtn {
+    min-height: 48px;
+  }
 }

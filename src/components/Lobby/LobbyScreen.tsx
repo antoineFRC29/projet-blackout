@@ -5,6 +5,7 @@ import { characters } from "../../data/characters";
 import { assignCharacters } from "../../game/characters";
 import { CharactersOverlay } from "../Characters/CharactersOverlay";
 import { Logo } from "../Logo/Logo";
+import { SoundToggle } from "../SoundToggle/SoundToggle";
 import styles from "./LobbyScreen.module.css";
 
 export type CharacterAssignMode = "random" | "manual";
@@ -111,9 +112,12 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
           {missing > 0 ? `Encore ${missing} joueur${missing > 1 ? "s" : ""}` : "Commencer la partie"}
         </button>
 
-        <button type="button" className={styles.rosterLink} onClick={() => setShowCharacters(true)}>
-          Voir les {characters.length} personnages
-        </button>
+        <div className={styles.links}>
+          <button type="button" className={styles.link} onClick={() => setShowCharacters(true)}>
+            Voir les {characters.length} personnages
+          </button>
+          <SoundToggle className={styles.link} label />
+        </div>
       </footer>
 
       <CharactersOverlay open={showCharacters} onClose={() => setShowCharacters(false)} />

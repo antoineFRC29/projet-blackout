@@ -393,6 +393,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const rollA = 1 + Math.floor(Math.random() * 6);
     const rollB = 1 + Math.floor(Math.random() * 6);
+    // Known from the start, so the dice can tumble towards the faces they land on.
+    set({ dieValues: [rollA, rollB] });
     schedule(() => {
       const { players, currentPlayerIndex, pendingDiceBonus } = get();
       const player = players[currentPlayerIndex];
@@ -413,7 +415,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
 
       set({
-        dieValues: [rollA, rollB],
         isRolling: false,
         isResolving: true,
         pendingDiceBonus: 0,

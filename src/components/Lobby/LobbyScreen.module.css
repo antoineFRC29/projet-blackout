@@ -188,10 +188,14 @@
   transform: translateY(1px);
 }
 
-.rosterLink {
-  align-self: center;
+.links {
+  display: flex;
+  justify-content: space-between;
+}
+
+.link {
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 2px;
   border: none;
   background: none;
   color: var(--color-brass-light);

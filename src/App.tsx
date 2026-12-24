@@ -1,4 +1,6 @@
+import { MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
+import { startGameSounds } from "./audio/gameSounds";
 import { LobbyScreen } from "./components/Lobby/LobbyScreen";
 import { CharacterPickScreen } from "./components/Pick/CharacterPickScreen";
 import { CardDrawScreen } from "./components/Draw/CardDrawScreen";
@@ -23,7 +25,16 @@ function resetRoster(players: Player[]): Player[] {
   }));
 }
 
+/** Honours the phone's "reduce motion" setting: fades stay, slides and tumbles go. */
 function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Game />
+    </MotionConfig>
+  );
+}
+
+function Game() {
   // Read once, before the first render, so a resumed game never flashes the lobby.
   const [saved] = useState(restoreSession);
   const [phase, setPhase] = useState<Phase>(saved?.phase ?? "lobby");
@@ -36,6 +47,7 @@ function App() {
   }, [phase, roster]);
 
   useWakeLock(phase !== "lobby");
+  useEffect(startGameSounds, []);
 
   function endGame(players: Player[]) {
     setRoster(resetRoster(players));

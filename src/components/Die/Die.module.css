@@ -7,34 +7,42 @@
 
 .diceRow {
   display: flex;
-  gap: 22px;
-  padding: 2px 24px;
+  gap: 30px;
+  padding: 8px 26px 10px;
   border: none;
   background: none;
 }
 
 .die {
   display: block;
-  width: 66px;
-  height: 66px;
-  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.6));
+  transition: opacity 0.2s;
+  filter: drop-shadow(0 9px 5px rgba(0, 0, 0, 0.6));
 }
 
 .die:nth-child(1) {
-  rotate: -9deg;
+  rotate: -7deg;
 }
 
 .die:nth-child(2) {
-  rotate: 11deg;
+  rotate: 9deg;
 }
 
-/* Lets a tap on the greyed-out dice reach the footer, which skips the current walk. */
+.diceRow:not(:disabled):active .die {
+  scale: 0.94;
+}
+
+.diceRow:focus-visible {
+  outline: 3px solid var(--color-brass-light);
+}
+
+/* Lets a tap on the spent dice reach the footer, which skips the current walk. */
 .diceRow:disabled {
   pointer-events: none;
 }
 
-.diceRow:disabled .die {
-  filter: brightness(0.62) drop-shadow(0 6px 5px rgba(0, 0, 0, 0.6));
+/* Thrown, the dice stay readable but step back: they can't be rolled again yet. */
+.diceRow:disabled:not(.rolling) .die {
+  opacity: 0.6;
 }
 
 .total {

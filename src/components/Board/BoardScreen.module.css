@@ -40,6 +40,13 @@
   color: var(--color-brass-light);
 }
 
+.sound {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  margin-top: -22px;
+}
+
 .roundBtn svg {
   width: 24px;
   height: 24px;

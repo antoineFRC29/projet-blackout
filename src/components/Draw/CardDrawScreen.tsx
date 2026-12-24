@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import type { Player } from "../../game/types";
-import { getCharacter } from "../../game/characters";
-import { Logo } from "../Logo/Logo";
+import { getCharacter, powerEffect } from "../../game/characters";
+import { playCard } from "../../audio/sound";
+import cardBack from "../../assets/card-back.webp";
 import styles from "./CardDrawScreen.module.css";
 
 interface CardDrawScreenProps {
@@ -10,57 +11,72 @@ interface CardDrawScreenProps {
   onComplete: () => void;
 }
 
+/** Each player in turn flips their own card: face down first, then the character and its power. */
 export function CardDrawScreen({ players, onComplete }: CardDrawScreenProps) {
   const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const reduced = useReducedMotion();
   const player = players[index];
   const character = getCharacter(player.characterId);
   const isLast = index === players.length - 1;
 
-  function handleNext() {
+  function flip() {
+    if (flipped) return;
+    playCard();
+    setFlipped(true);
+  }
+
+  function next() {
     if (isLast) {
       onComplete();
-    } else {
-      setIndex((i) => i + 1);
+      return;
     }
+    setFlipped(false);
+    setIndex(index + 1);
   }
 
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <Logo />
+        <h1 className={styles.title}>{flipped ? player.name : `${player.name}, à toi de tirer`}</h1>
         <p className={styles.progress}>
-          {index + 1} / {players.length}
+          Carte {index + 1} sur {players.length}
         </p>
       </header>
 
       <div className={styles.stage}>
-        <AnimatePresence mode="wait">
-          <motion.div
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.button
             key={player.id}
-            className={styles.card}
-            style={{ "--ring": character?.color } as React.CSSProperties}
-            initial={{ opacity: 0, y: 28, scale: 0.88 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -18, scale: 0.94 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            type="button"
+            className={styles.deal}
+            aria-label={flipped ? character?.name : `Retourner la carte de ${player.name}`}
+            onClick={flip}
+            initial={{ opacity: 0, x: 90, rotate: 7 }}
+            animate={{ opacity: 1, x: 0, rotate: 0 }}
+            exit={{ opacity: 0, x: -90, rotate: -5 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
           >
-            {character ? (
-              <img src={character.image} alt={character.name} className={styles.cardImage} />
-            ) : (
-              <div className={styles.cardFallback}>
-                <span className={styles.characterName}>—</span>
-              </div>
-            )}
-            <span className={styles.divider} />
-            <span className={styles.forLabel}>Pour</span>
-            <span className={styles.playerName}>{player.name}</span>
-          </motion.div>
+            <motion.span
+              className={styles.card}
+              initial={false}
+              animate={{ rotateY: flipped ? 180 : 0 }}
+              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 16 }}
+            >
+              <img src={cardBack} alt="" className={styles.face} />
+              <img src={character?.image} alt="" className={`${styles.face} ${styles.front}`} />
+            </motion.span>
+          </motion.button>
         </AnimatePresence>
       </div>
 
+      <motion.p className={styles.power} initial={false} animate={{ opacity: flipped ? 1 : 0 }} transition={{ delay: flipped ? 0.35 : 0, duration: 0.2 }}>
+        {flipped && character ? powerEffect(character.power) : ""}
+      </motion.p>
+
       <footer className={styles.footer}>
-        <button type="button" className={styles.nextBtn} onClick={handleNext}>
-          {isLast ? "Voir le résumé" : "Carte suivante"}
+        <button type="button" className={styles.nextBtn} onClick={flipped ? next : flip}>
+          {!flipped ? "Retourner la carte" : isLast ? "Voir la table" : "Joueur suivant"}
         </button>
       </footer>
     </div>

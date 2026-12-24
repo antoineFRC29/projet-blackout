@@ -15,6 +15,7 @@ import { PlayerChoiceOverlay } from "../PlayerChoice/PlayerChoiceOverlay";
 import { CharactersOverlay } from "../Characters/CharactersOverlay";
 import { ConfirmDialog } from "../Confirm/ConfirmDialog";
 import { Logo } from "../Logo/Logo";
+import { SoundToggle } from "../SoundToggle/SoundToggle";
 import { VictoryScreen } from "../Victory/VictoryScreen";
 import styles from "./BoardScreen.module.css";
 
@@ -187,10 +188,10 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
       </div>
 
       <footer className={styles.footer} onClick={skipWalk}>
+        <SoundToggle className={`${styles.roundBtn} ${styles.sound}`} />
         <Die
           values={dieValues}
           isRolling={isRolling}
-          isResolving={isResolving}
           showTotal={isResolving || !!pendingMalus || !!reveal}
           total={lastMoveTotal}
           disabled={isRolling || isResolving || !!reveal || !!winnerId || !!pendingMalus || !!pendingPowerChoice || !!powerResult}
@@ -215,7 +216,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
         onChoose={choosePowerTarget}
       />
       {winner && <VictoryScreen winner={winner} onNewGame={() => onEndGame(players)} />}
-      <CharactersOverlay open={showCharacters} onClose={() => setShowCharacters(false)} />
+      <CharactersOverlay open={showCharacters} players={players} onClose={() => setShowCharacters(false)} />
       <ConfirmDialog
         open={showQuitConfirm}
         title="Quitter la partie ?"
