@@ -4,7 +4,7 @@
   align-items: center;
   height: 100svh;
   overflow: hidden;
-  background: var(--wood);
+  background: var(--backdrop);
 }
 
 .header {

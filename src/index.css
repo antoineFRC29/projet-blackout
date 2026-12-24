@@ -22,7 +22,7 @@ body {
   font-synthesis: none;
   font-variant-numeric: lining-nums;
   color: var(--text-on-ground);
-  background: var(--wood);
+  background: var(--backdrop);
   background-color: var(--color-ground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

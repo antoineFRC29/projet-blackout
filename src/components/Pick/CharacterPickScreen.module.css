@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--wood);
+  background: var(--backdrop);
 }
 
 .header {

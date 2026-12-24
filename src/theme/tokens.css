@@ -25,10 +25,10 @@
   --text-on-paper: var(--color-ink);
   --text-on-paper-soft: #54401f;
 
-  /* Candlelight from above and darkened edges over a seamless plank texture. */
-  --wood: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 176, 84, 0.2), transparent 70%),
+  /* Candlelight from above and darkened edges over a seamless woven tapestry (crowns and tankards). */
+  --backdrop: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 176, 84, 0.2), transparent 70%),
     radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.55) 100%),
-    url("../assets/wood.webp") top center / 360px 540px repeat,
+    url("../assets/backdrop.webp") top center / 360px repeat,
     var(--color-ground);
   --parchment: radial-gradient(ellipse at 50% 30%, #f7ebca 0%, #e8d3a2 70%, #cfb37a 100%);
 

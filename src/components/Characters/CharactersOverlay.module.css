@@ -4,7 +4,7 @@
   z-index: 30;
   display: flex;
   flex-direction: column;
-  background: var(--wood);
+  background: var(--backdrop);
 }
 
 .body {

@@ -1,6 +1,6 @@
 """Builds the board's artwork in src/assets/board from the creator's originals (Fichier Cartes/).
 
-Run from the project root: python3 tools/build-board-art.py [map] [paper] [medals] [tokens]
+Run from the project root: python3 tools/build-board-art.py [map] [paper] [medals] [tokens] [backdrop]
 The road follows src/game/boardGeometry.ts: change both together.
 Needs Pillow only.
 """
@@ -82,6 +82,37 @@ def row_y(r):
 
 def gap_y(r):
     return row_y(r) + 64
+
+
+def toast():
+    """Two of Germain's tankards knocked together."""
+    mug = mug_art()
+    n = mug.width
+    im = Image.new("RGBA", (int(n * 1.75), int(n * 1.2)), (255, 255, 255, 255))
+    right = mug.rotate(14, Image.BICUBIC)
+    left = ImageOps.mirror(mug).rotate(-14, Image.BICUBIC)
+    y = int(n * 0.16)
+    im.alpha_composite(left, (int(n * 0.08), y))
+    im.alpha_composite(right, (int(n * 0.67), y))
+    d = ImageDraw.Draw(im)
+    cx, cy = im.width / 2, n * 0.24
+    for a, l in ((-90, 60), (-65, 46), (-115, 46), (-42, 36), (-138, 36)):
+        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
+        d.line([(cx + c * 34, cy + q * 34), (cx + c * (34 + l), cy + q * (34 + l))], fill=(20, 12, 6, 255), width=9)
+    return im.convert("RGB")
+
+
+def shield(ev):
+    """The fallen knight's shield, lifted out of the mud."""
+    x0, y0, k = 578, 830, 5
+    im = ev.crop((x0, y0, 760, 942))
+    im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
+    m = Image.new("L", im.size, 0)
+    outline = [(588, 879), (609, 856), (635, 840), (662, 844), (692, 854), (716, 872), (735, 893), (748, 926), (741, 932), (712, 929), (686, 923), (660, 912), (633, 902), (606, 890)]
+    ImageDraw.Draw(m).polygon([((x - x0) * k, (y - y0) * k) for x, y in outline], fill=255)
+    out = Image.new("RGB", im.size, "white")
+    out.paste(im, (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
+    return ImageOps.expand(out, 50, "white")
 
 
 # ---------------------------------------------------------------- road
@@ -232,21 +263,23 @@ def build_map():
     # The tavern, the way out through the village, the drunken road, the wilds, the castle.
     put(engrave(ac, (110, 120, 755, 965), 366), 183, 344)
     v = lambda key, box, w, x, r, **k: put(engrave(character(key), box, w, oval=True, tone=0.3, **k), x, gap_y(r))
+    vi = lambda im, box, w, x, r: put(engrave(im, box or (0, 0, *im.size), w, oval=True, tone=0.3), x, gap_y(r))
     v("germain", (70, 215, 345, 500), 116, 92, 4)
     v("erwann", (75, 215, 290, 470), 104, 268, 4)
     v("nathana", (70, 560, 270, 880), 82, 100, 5)
     v("nathana", (520, 370, 785, 640), 122, 256, 5)
-    v("jules", (75, 640, 275, 850), 100, 104, 6)
+    vi(ac, (112, 292, 212, 392), 104, 102, 6)
     v("boiteux", (590, 380, 775, 660), 84, 262, 6)
     put(engrave(ev, (118, 345, 748, 1015), 366, fade=(0.07, 0.1, 0.07, 0.09)), 183, 1252)
     v("antonin", (560, 760, 800, 990), 106, 104, 10)
     v("antonin", (60, 650, 260, 980), 76, 262, 10)
     v("damien", (90, 235, 300, 590), 76, 100, 11)
-    v("colosse", (65, 620, 300, 970), 80, 260, 11)
+    vi(toast(), None, 128, 256, 11)
     v("lucien", (90, 700, 330, 970), 108, 256, 12)
-    v("magnif", (105, 310, 300, 570), 86, 104, 12)
-    v("t-max", (90, 260, 775, 960), 124, 108, 13)
-    v("connetable", (560, 300, 760, 600), 80, 258, 14)
+    vi(ev, (546, 484, 622, 566), 100, 104, 12)
+    # Sculpted and lit by tools/dragon.c, then engraved like the paintings.
+    put(engrave(Image.open("tools/dragon.png").convert("RGB"), (150, 20, 1160, 930), 134, tone=0.42, fade=(0.02, 0.02, 0.02, 0.13), strength=0.66), 213, gap_y(13) + 4)
+    vi(shield(ev), None, 150, 250, 14)
     put(engrave(ev, (300, 125, 748, 388), 366, fade=(0.08, 0.1, 0.08, 0.12), strength=0.7), 183, 2200)
 
     canvas = Image.new("RGBA", ink.size, (*INK, 0))
@@ -277,6 +310,135 @@ def build_paper():
     im = Image.new("RGB", size)
     im.putdata(px)
     im.save(OUT + "paper.webp", quality=60, method=6)
+
+
+# ---------------------------------------------------------------- backdrop
+
+def lit(height, px, strength):
+    """Shades a seamless base image with a relief lit from above."""
+    up, down = ImageChops.offset(height, 0, 2), ImageChops.offset(height, 0, -2)
+    out = Image.new("RGB", height.size)
+    out.putdata([tuple(max(0, min(255, int(c + (b - a) * strength))) for c in p) for a, b, p in zip(up.getdata(), down.getdata(), px)])
+    return out
+
+
+def leather(colour):
+    """Blind-tooled leather, like the back of the cards."""
+    n = 720
+    g = 120
+    tool = Image.new("L", (n * 3, n * 3), 160)
+    d = ImageDraw.Draw(tool)
+    for o in range(-n * 3, n * 6, g):
+        for q in (-5, 5):
+            d.line([(o + q, 0), (o + q + n * 3, n * 3)], fill=60, width=3)
+            d.line([(o + q, 0), (o + q - n * 3, n * 3)], fill=60, width=3)
+    for y in range(0, n * 3 + 1, g // 2):
+        for x in range((y // (g // 2) % 2) * g // 2, n * 3 + 1, g):
+            d.ellipse((x - 13, y - 13, x + 13, y + 13), fill=160)
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=60)
+            d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=190)
+    tool = tool.filter(ImageFilter.GaussianBlur(1.6)).crop((n, n, n * 2, n * 2))
+    pores = noise((n, n), 1.8, 0.5)
+    clouds = noise((n, n), 60, 0.8)
+    height = ImageChops.add(tool, pores, 2)
+    return lit(height, [tuple(c * (1 + (v - 128) / 800) for c in colour) for v in clouds.getdata()], 0.5)
+
+
+def stone():
+    """The tavern's own wall: rough courses of dark stone."""
+    n = 720
+    h = Image.new("L", (n, n), 0)
+    tone = Image.new("L", (n, n), 60)
+    dh, dt = ImageDraw.Draw(h), ImageDraw.Draw(tone)
+    y = 0
+    for rh in (92, 118, 84, 106, 96, 124, 100):
+        x = rnd.randrange(-140, 0)
+        first = x
+        while x < first + n:
+            w = min(rnd.randrange(120, 230), first + n - x)
+            if first + n - x - w < 90:
+                w = first + n - x
+            t = rnd.randrange(104, 150)
+            pts = []
+            for px, py in ((8, 12), (18, 4), (w / 2, 5), (w - 18, 4), (w - 7, 14), (w - 6, rh / 2), (w - 8, rh - 13), (w - 20, rh - 5), (w / 2, rh - 4), (17, rh - 5), (6, rh - 16), (7, rh / 2)):
+                pts.append((x + px + rnd.uniform(-4, 4), y + py + rnd.uniform(-2.5, 2.5)))
+            for o in (-n, 0, n):
+                q = [(a + o, b) for a, b in pts]
+                dh.polygon(q, fill=200)
+                dt.polygon(q, fill=t)
+            x += w
+        y += rh
+    h = h.filter(ImageFilter.GaussianBlur(4))
+    tone = tone.filter(ImageFilter.GaussianBlur(2))
+    rough, clouds = noise((n, n), 3, 0.9), noise((n, n), 40, 0.8)
+    height = ImageChops.add(h, rough, 2)
+    px = []
+    for t, c, r in zip(tone.getdata(), clouds.getdata(), rough.getdata()):
+        v = t / 128 * (1 + (c - 128) / 500 + (r - 128) / 700)
+        px.append((56 * v, 52 * v, 49 * v))
+    return lit(height, px, 0.5)
+
+
+def tapestry():
+    """Midnight-blue woven hanging, with the crown and the tankard of the finish banners."""
+    n = 720
+    pat = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(pat)
+    g = 180
+
+    def motif(cx, cy, crown):
+        P = lambda pts: [(cx + x * 1.5, cy + y * 1.5) for x, y in pts]
+        if crown:
+            d.polygon(P([(-13, 8), (-15, -9), (-7, -1), (0, -13), (7, -1), (15, -9), (13, 8)]), fill=255)
+            d.polygon(P([(-13, 10), (13, 10), (13, 14), (-13, 14)]), fill=255)
+        else:
+            d.polygon(P([(-11, -5), (6, -5), (8, 15), (-13, 15)]), fill=255)
+            d.arc([cx + 9, cy - 1, cx + 28, cy + 20], -90, 90, fill=255, width=5)
+            for bx, by, q in ((-8, -7, 5), (-2, -9, 6), (4, -7, 5)):
+                d.ellipse([cx + (bx - q) * 1.5, cy + (by - q) * 1.5, cx + (bx + q) * 1.5, cy + (by + q) * 1.5], fill=255)
+
+    for row in range(-1, 9):
+        for col in range(-1, 6):
+            cx, cy = col * g + (row % 2) * g / 2, row * g / 2
+            motif(cx, cy, row % 2 == 0)
+            # A pointed frame of leaves around each emblem.
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    pts = [(cx + sx * (g / 2 - 6) * (1 - t) ** 0.8, cy + sy * (g / 2 - 6) * t ** 0.8) for t in [k / 14 for k in range(15)]]
+                    d.line(pts, fill=255, width=3)
+                    for t in (3, 7, 11):
+                        x, y = pts[t]
+                        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=255)
+    pat = pat.filter(ImageFilter.GaussianBlur(1))
+    weave = Image.new("L", (n, n))
+    weave.putdata([128 + (34 if ((x // 2 + y // 2) % 2) else -34) + (10 if y % 4 < 2 else -10) for y in range(n) for x in range(n)])
+    clouds, thread = noise((n, n), 60, 0.8), noise((n, n), 1.2, 0.5)
+    px = []
+    for p, c, t in zip(pat.getdata(), clouds.getdata(), thread.getdata()):
+        k = (1 + (c - 128) / 700 + (t - 128) / 500) * (1 + p / 255 * 0.42)
+        px.append((25 * k, 36 * k, 58 * k))
+    return lit(ImageChops.add(weave, pat, 2.4), px, 0.16)
+
+
+def scene(name, box, blur, light):
+    """One of the creator's two paintings, out of focus behind the board."""
+    im = Image.open(CASES + f"carte {name}.png").convert("RGB").crop(box)
+    im = im.resize((720, int(720 * im.height / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur))
+    return im.point(lambda v: int(v * light))
+
+
+# The creator chose the tapestry; the others were proposals.
+BACKDROPS = {
+    "leather": lambda: leather((30, 58, 44)),
+    "tapestry": tapestry,
+    "stone": stone,
+    "tavern": lambda: scene("action", (190, 165, 548, 940), 4, 1.15),
+    "castle": lambda: scene("évenement", (330, 160, 722, 1008), 4, 0.95),
+}
+
+
+def build_backdrop():
+    BACKDROPS["tapestry"]().save("src/assets/backdrop.webp", quality=72, method=6)
 
 
 # ---------------------------------------------------------------- medallions and tokens
@@ -464,6 +626,6 @@ def build_tokens():
 
 
 if __name__ == "__main__":
-    jobs = {"map": build_map, "paper": build_paper, "medals": build_medals, "tokens": build_tokens}
+    jobs = {"map": build_map, "paper": build_paper, "medals": build_medals, "tokens": build_tokens, "backdrop": build_backdrop}
     for job in sys.argv[1:] or jobs:
         jobs[job]()
