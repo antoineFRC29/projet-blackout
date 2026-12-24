@@ -228,7 +228,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
         onBoardOnly
         onChoose={choosePowerTarget}
       />
-      {winner && <VictoryScreen winner={winner} onNewGame={() => onEndGame(players)} />}
+      {winner && <VictoryScreen winner={winner} lastStanding={players.filter((p) => !p.isDead).length === 1} onNewGame={() => onEndGame(players)} />}
       <CharactersOverlay open={showCharacters} players={players} onClose={() => setShowCharacters(false)} />
       <ConfirmDialog
         open={showQuitConfirm}

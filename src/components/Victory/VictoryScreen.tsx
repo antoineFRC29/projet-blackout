@@ -6,6 +6,8 @@ import styles from "./VictoryScreen.module.css";
 
 interface VictoryScreenProps {
   winner: Player;
+  /** Won because everyone else is out, not by reaching the finish. */
+  lastStanding?: boolean;
   onNewGame: () => void;
 }
 
@@ -22,7 +24,7 @@ const shower = Array.from({ length: 30 }, (_, i) => ({
   } as React.CSSProperties,
 }));
 
-export function VictoryScreen({ winner, onNewGame }: VictoryScreenProps) {
+export function VictoryScreen({ winner, lastStanding, onNewGame }: VictoryScreenProps) {
   const character = getCharacter(winner.characterId);
   const reduced = useReducedMotion();
   // A tap meant to hurry the pawn along must not start a new game by accident.
@@ -58,7 +60,7 @@ export function VictoryScreen({ winner, onNewGame }: VictoryScreenProps) {
 
       <motion.div className={styles.text} {...enter({ y: 24 }, 0.75)}>
         <p className={styles.name}>{character?.name ?? winner.name}</p>
-        <p className={styles.player}>{winner.name} remporte la partie</p>
+        <p className={styles.player}>{lastStanding ? `Dernier en jeu : ${winner.name} remporte la partie` : `${winner.name} remporte la partie`}</p>
       </motion.div>
 
       <motion.button type="button" className={styles.button} onClick={() => guard(onNewGame)} {...enter({ y: 24 }, 1)}>

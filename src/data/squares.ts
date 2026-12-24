@@ -3,7 +3,8 @@ import type { Square, SquareType } from "../game/types";
 /**
  * The real board layout, transcribed from the creator's "Cases plateau.rtf".
  * id 0 = DÉPART and id 66 = arrivée aren't listed in that file (they're the
- * dedicated start/finish squares); ids 1–65 match the file's numbering exactly.
+ * dedicated start/finish squares); ids 1–65 match the file's numbering, except 60:
+ * a second return to the start there, dropped by the creator because it dragged long games out.
  */
 type Def = SquareType | [SquareType, number];
 
@@ -68,7 +69,7 @@ const defs: Def[] = [
   "event", // 57
   "event", // 58
   ["positive", 2], // 59
-  "returnToStart", // 60
+  ["negative", 1], // 60
   ["positive", 1], // 61
   "action", // 62
   ["negative", 1], // 63

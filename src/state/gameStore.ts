@@ -286,6 +286,12 @@ function resolveSquare(
 
 /** Hands the turn to the next player, announcing a skipped or eliminated one along the way. */
 function nextTurn(state: GameState): GameState {
+  // Last one standing wins: alone, a survivor could chase the exact finish roll forever.
+  const survivors = alive(state.players);
+  if (state.players.length > 1 && survivors.length === 1) {
+    return { ...state, reveal: null, winnerId: survivors[0].id };
+  }
+
   const nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextPlayer = state.players[nextIndex];
 

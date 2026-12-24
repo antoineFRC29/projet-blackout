@@ -12,7 +12,7 @@ export default defineConfig({
       // The phone fetches the large icons itself at install time: no need to cache them offline.
       includeManifestIcons: false,
       workbox: {
-        globIgnores: ['**/pwa-*.png', '**/maskable-*.png'],
+        globIgnores: ['**/pwa-*.png', '**/maskable-*.png', 'partage.jpg'],
         // Default globPatterns skip jpg — without this the character card/token
         // art (added as real image assets) would silently fall outside the
         // offline precache while everything else in the app stays available.

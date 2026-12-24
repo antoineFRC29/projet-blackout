@@ -11,6 +11,9 @@ import { restoreSession, saveSession, type Phase } from "./state/persistence";
 import { useWakeLock } from "./hooks/useWakeLock";
 import type { Player } from "./game/types";
 
+/** The phone's status bar matches what is under it: the tavern at home, the tapestry in a game. */
+const BAR_COLORS = { lobby: "#24160d", game: "#161c2c" };
+
 function resetRoster(players: Player[]): Player[] {
   return players.map((p) => ({
     ...p,
@@ -45,6 +48,13 @@ function Game() {
     save();
     return useGameStore.subscribe(save);
   }, [phase, roster]);
+
+  useEffect(() => {
+    const color = phase === "lobby" ? BAR_COLORS.lobby : BAR_COLORS.game;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    // Also seen past the page's edges, when the phone lets it bounce.
+    document.documentElement.style.backgroundColor = color;
+  }, [phase]);
 
   useWakeLock(phase !== "lobby");
   useEffect(startGameSounds, []);
