@@ -4,6 +4,7 @@ import { createPlayer } from "../../data/players";
 import { characters } from "../../data/characters";
 import { assignCharacters } from "../../game/characters";
 import { CharactersOverlay } from "../Characters/CharactersOverlay";
+import { HelmetIcon } from "../Icons/HelmetIcon";
 import { Logo } from "../Logo/Logo";
 import { SoundToggle } from "../SoundToggle/SoundToggle";
 import styles from "./LobbyScreen.module.css";
@@ -28,9 +29,9 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
   const atCap = players.length >= MAX_PLAYERS;
 
   // With a long list, keep the name just added in view.
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [players.length]);
 
   function addPlayer(e: FormEvent) {
@@ -56,40 +57,47 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
         <Logo variant="sign" />
       </header>
 
-      {/* Empty, this stretch is where the tavern scene shows; the table fills it from the bottom up. */}
-      <div className={styles.body} ref={bodyRef}>
-        <ul className={styles.list}>
-          {players.map((p) => (
-            <li key={p.id} className={styles.row}>
-              <span className={styles.name}>{p.name}</span>
-              <button type="button" className={styles.removeBtn} onClick={() => removePlayer(p.id)} aria-label={`Retirer ${p.name}`}>
-                <svg viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M2 2l8 8M10 2l-8 8" />
-                </svg>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {/* The register grows from the bottom up; above it, the tavern scene shows. */}
+      <div className={styles.body}>
+        <div className={styles.register}>
+          {players.length > 0 && (
+            <ul className={styles.list} ref={listRef}>
+              {players.map((p) => (
+                <li key={p.id} className={styles.row}>
+                  <span className={styles.name}>{p.name}</span>
+                  <button type="button" className={styles.removeBtn} onClick={() => removePlayer(p.id)} aria-label={`Retirer ${p.name}`}>
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                      <path d="M2 2l8 8M10 2l-8 8" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form className={styles.form} onSubmit={addPlayer}>
+            <input
+              type="text"
+              className={styles.input}
+              placeholder={atCap ? "Effectif complet" : "Prénom du joueur"}
+              aria-label="Prénom du joueur"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={atCap}
+              maxLength={20}
+              enterKeyHint="done"
+              autoComplete="off"
+            />
+            <button type="submit" className={styles.addBtn} disabled={atCap || !name.trim()} aria-label="Ajouter le joueur">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v16M4 12h16" />
+              </svg>
+            </button>
+          </form>
+        </div>
       </div>
 
       <footer className={styles.footer}>
-        <form className={styles.form} onSubmit={addPlayer}>
-          <input
-            type="text"
-            className={styles.input}
-            placeholder={atCap ? "Effectif complet" : "Prénom du joueur"}
-            aria-label="Prénom du joueur"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            disabled={atCap}
-            maxLength={20}
-          />
-          <button type="submit" className={styles.addBtn} disabled={atCap || !name.trim()}>
-            Ajouter
-          </button>
-        </form>
-
-        <div className={styles.modeToggle} role="group" aria-label="Attribution des personnages">
+        <div className={styles.modeToggle} data-mode={mode} role="group" aria-label="Attribution des personnages">
           <button
             type="button"
             className={`${styles.modeBtn} ${mode === "random" ? styles.modeBtnActive : ""}`}
@@ -114,7 +122,8 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
 
         <div className={styles.links}>
           <button type="button" className={styles.link} onClick={() => setShowCharacters(true)}>
-            Voir les {characters.length} personnages
+            <HelmetIcon />
+            <span>Les {characters.length} personnages</span>
           </button>
           <SoundToggle className={styles.link} label />
         </div>

@@ -172,16 +172,27 @@
 }
 
 .button {
+  position: relative;
   width: min(320px, 100%);
   min-height: 54px;
   flex-shrink: 0;
-  border: var(--button-border);
-  border-radius: var(--radius-plate);
+  border: none;
+  border-radius: 6px;
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
+  text-shadow: var(--button-text-shadow);
   font-family: var(--font-display);
   font-size: var(--text-xl);
+}
+
+/* The sign's rubies, as on the home screen: only where a game begins or ends. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+  background: url("../../assets/ruby.webp") left center / 41px 38px no-repeat,
+    url("../../assets/ruby.webp") right center / 41px 38px no-repeat;
 }
 
 .button:focus-visible {

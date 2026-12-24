@@ -38,29 +38,42 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  padding: 12px 20px;
+  justify-content: flex-end;
+  padding: 12px 20px 6px;
 }
 
-/* Pushed to the bottom while it is short, scrolls once it is not. */
+/* One sheet of parchment for the whole table: names are written on it, not boxed one by one. */
+.register {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px 8px;
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(110, 66, 22, 0.38) 100%),
+    #e4ce9e url("../../assets/board/paper.webp") center / 256px;
+  box-shadow: inset 0 0 0 1px rgba(92, 56, 20, 0.55), inset 0 0 12px rgba(82, 46, 12, 0.5), 0 8px 18px rgba(0, 0, 0, 0.65);
+  color: var(--color-ink);
+}
+
 .list {
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  column-gap: 20px;
   list-style: none;
-  padding: 0;
-  margin: auto 0 0;
+  /* Room for the last column's buttons, which reach into the sheet's margin. */
+  padding: 0 14px 0 0;
+  margin: 0 -14px 0 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(92, 56, 20, 0.6) transparent;
 }
 
 .row {
   min-width: 0;
   display: flex;
   align-items: center;
-  padding-left: 12px;
-  background: var(--plate-bg);
-  border: var(--plate-border);
-  border-radius: var(--radius-plate);
-  box-shadow: var(--plate-shadow);
+  border-bottom: 1px solid rgba(92, 56, 20, 0.4);
 }
 
 .name {
@@ -69,123 +82,193 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
 }
 
 .removeBtn {
   width: 44px;
   height: 44px;
+  margin-right: -14px;
   flex-shrink: 0;
   padding: 0;
   border: none;
   background: none;
-  color: var(--text-on-ground-soft);
+  color: #7a4a24;
 }
 
 .removeBtn svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: square;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .footer {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 20px max(12px, env(safe-area-inset-bottom));
+  padding: 6px 20px max(10px, env(safe-area-inset-bottom));
 }
 
 .form {
+  flex-shrink: 0;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
 }
 
+/* The next line of the register, waiting for a name. */
 .input {
   flex: 1;
   min-width: 0;
-  height: 50px;
-  padding: 0 14px;
-  border: var(--plate-border);
-  border-radius: var(--radius-plate);
-  background: var(--parchment);
-  box-shadow: inset 0 2px 5px rgba(74, 47, 24, 0.55);
+  height: 46px;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid #7a4a24;
+  border-radius: 0;
+  background: none;
   color: var(--color-ink);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--text-md);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--color-action);
 }
 
 .input::placeholder {
-  color: #6a4f28;
+  color: #6a4726;
   opacity: 1;
 }
 
-.input:disabled {
-  opacity: 0.6;
-}
-
-.addBtn,
-.modeBtn {
-  border: var(--plate-border);
-  border-radius: var(--radius-plate);
-  background: var(--plate-bg);
-  box-shadow: var(--plate-shadow);
-  color: var(--text-on-ground);
-  font-weight: 700;
-  font-size: var(--text-md);
-}
-
 .addBtn {
-  padding: 0 18px;
-}
-
-.addBtn:disabled {
-  color: var(--text-on-ground-soft);
-}
-
-.modeToggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.modeBtn {
+  width: 46px;
   height: 46px;
-  padding: 0 6px;
-  color: var(--text-on-ground-soft);
-}
-
-/* The chosen plate is polished brass; red stays reserved for the start button. */
-.modeBtnActive {
-  background: linear-gradient(180deg, #e9cf88, #b38a38);
-  box-shadow: inset 0 0 0 3px rgba(255, 240, 190, 0.35), inset 0 0 0 4px rgba(74, 47, 24, 0.55), 0 2px 5px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: url("../../assets/plate-add.webp") center / 100% 100%;
+  filter: drop-shadow(0 2px 2px rgba(60, 30, 6, 0.6));
   color: var(--color-ink);
 }
 
+.addBtn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.addBtn:disabled svg {
+  opacity: 0.45;
+}
+
+/* A groove cut in dark wood; the brass plate slides under the chosen half. */
+.modeToggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 5px;
+  background: #0d0703;
+  box-shadow: inset 0 3px 7px #000, 0 0 0 1px #5a4220, 0 1px 0 2px rgba(236, 215, 154, 0.12);
+}
+
+.modeToggle::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: url("../../assets/plate-switch.webp") center / 100% 100%;
+  filter: drop-shadow(0 2px 3px #000);
+  transition: transform 0.22s ease-out;
+}
+
+.modeToggle[data-mode="manual"]::before {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeToggle::before {
+    transition: none;
+  }
+}
+
+.modeBtn {
+  position: relative;
+  height: 44px;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--text-on-ground-soft);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.modeBtnActive {
+  color: var(--color-ink);
+  text-shadow: 0 1px 0 rgba(255, 236, 180, 0.55);
+}
+
+/* Red leather in a bronze rim, held by the two rubies of the sign, which overhang its ends. */
 .startBtn {
+  position: relative;
+  isolation: isolate;
   width: 100%;
-  min-height: 58px;
+  height: 64px;
+  padding: 0 30px;
+  white-space: nowrap;
+  border: none;
+  background: none;
+  color: var(--button-text);
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  border: var(--button-border);
-  border-radius: var(--radius-plate);
+  text-shadow: var(--button-text-shadow);
+}
+
+.startBtn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 6px;
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
-  color: var(--button-text);
+}
+
+.startBtn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -14px;
+  background: url("../../assets/ruby.webp") left center / 41px 38px no-repeat,
+    url("../../assets/ruby.webp") right center / 41px 38px no-repeat;
 }
 
 .startBtn:disabled {
-  border-color: #8a6a2c;
-  background: #2c1b0f;
   color: var(--text-on-ground-soft);
   font-size: var(--text-lg);
 }
 
+.startBtn:disabled::before,
+.startBtn:disabled::after {
+  filter: saturate(0.35) brightness(0.55);
+}
+
 .startBtn:not(:disabled):active {
-  transform: translateY(1px);
+  transform: translateY(2px);
+}
+
+.startBtn:not(:disabled):active::before {
+  filter: brightness(0.85);
 }
 
 .links {
@@ -193,22 +276,42 @@
   justify-content: space-between;
 }
 
+/* The same brass-ringed medallions as on the board, with their name beside them. */
 .link {
-  min-height: 40px;
-  padding: 0 2px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
   border: none;
   background: none;
   color: var(--color-brass-light);
   font-size: var(--text-sm);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+}
+
+.link svg {
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 50%;
+  border: 2px solid var(--color-amber);
+  background: radial-gradient(circle at 40% 30%, #4a2f18, #1d120b 70%);
+  box-shadow: inset 0 0 0 2px #0f0804, 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+.link:active svg {
+  transform: translateY(1px);
 }
 
 @media (max-width: 359px) {
   .modeBtn {
     font-size: var(--text-sm);
+  }
+
+  .startBtn {
+    font-size: var(--text-lg);
   }
 }
 
@@ -223,6 +326,6 @@
   }
 
   .startBtn {
-    min-height: 50px;
+    height: 54px;
   }
 }

@@ -32,10 +32,12 @@
     var(--color-ground);
   --parchment: radial-gradient(ellipse at 50% 30%, #f7ebca 0%, #e8d3a2 70%, #cfb37a 100%);
 
-  --button-bg: linear-gradient(180deg, #9a3a27, #641a12);
+  /* Leather in a bronze rim (tools/build-board-art.py controls); the rim is part of the picture. */
+  --button-bg: url("../assets/button-red.webp") center / 100% 100% no-repeat;
+  --button-bg-event: url("../assets/button-blue.webp") center / 100% 100% no-repeat;
   --button-text: #fff0c8;
-  --button-border: 2px solid var(--color-brass-light);
-  --button-shadow: 0 0 0 2px #4a2f18, 0 5px 10px rgba(40, 15, 3, 0.45);
+  --button-text-shadow: 0 -1px 1px rgba(20, 4, 0, 0.9), 0 2px 5px rgba(20, 4, 0, 0.8);
+  --button-shadow: 0 5px 10px rgba(20, 8, 2, 0.5);
 
   --font-display: "Almendra", "Alegreya", serif;
   --font-body: "Alegreya", Georgia, serif;

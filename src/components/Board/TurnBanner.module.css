@@ -10,7 +10,7 @@
   color: var(--color-ink);
 }
 
-/* A wax-red plate: the word under the flame says what it does, or when it comes back. */
+/* A small red leather plate: the word under the flame says what it does, or when it comes back. */
 .powerBtn {
   align-self: stretch;
   min-width: 68px;
@@ -22,10 +22,10 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  border: 2px solid var(--color-brass-light);
-  border-radius: var(--radius-plate);
-  background: var(--button-bg);
-  box-shadow: 0 0 0 2px #4a2f18;
+  border: none;
+  border-radius: 6px;
+  background: url("../../assets/button-power.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 2px 4px rgba(40, 15, 3, 0.55);
   color: var(--button-text);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -42,8 +42,7 @@
 }
 
 .powerBtn:disabled {
-  border-color: #a08a60;
-  background: #6a563a;
+  background-image: linear-gradient(rgba(84, 66, 42, 0.8), rgba(84, 66, 42, 0.8)), url("../../assets/button-power.webp");
   color: #f1e2bd;
 }
 

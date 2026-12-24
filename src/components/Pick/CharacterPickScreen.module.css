@@ -46,17 +46,16 @@
 
 .choose {
   min-height: 52px;
-  border: var(--button-border);
-  border-radius: var(--radius-plate);
+  border: none;
+  border-radius: 6px;
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
+  text-shadow: var(--button-text-shadow);
   font-family: var(--font-display);
   font-size: var(--text-lg);
 }
 
 .choose:disabled {
-  border-color: #8a6a2c;
-  background: #2c1b0f;
-  color: var(--text-on-ground-soft);
+  filter: saturate(0.3) brightness(0.6);
 }

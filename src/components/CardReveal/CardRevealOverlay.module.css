@@ -244,18 +244,19 @@
   width: 100%;
   min-height: 52px;
   margin-top: 4px;
-  border: var(--button-border);
-  border-radius: var(--radius-plate);
+  border: none;
+  border-radius: 6px;
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
+  text-shadow: var(--button-text-shadow);
   font-family: var(--font-display);
   font-size: var(--text-xl);
   letter-spacing: 0.04em;
 }
 
 .eventButton {
-  background: linear-gradient(180deg, #2f6293, #173757);
+  background: var(--button-bg-event);
 }
 
 .button:active {

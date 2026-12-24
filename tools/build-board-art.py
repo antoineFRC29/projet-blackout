@@ -1,6 +1,6 @@
 """Builds the board's artwork in src/assets/board from the creator's originals (Fichier Cartes/).
 
-Run from the project root: python3 tools/build-board-art.py [map] [paper] [medals] [tokens] [backdrop]
+Run from the project root: python3 tools/build-board-art.py [map] [paper] [medals] [tokens] [backdrop] [cardback] [controls]
 The road follows src/game/boardGeometry.ts: change both together.
 Needs Pillow only.
 """
@@ -441,6 +441,136 @@ def build_backdrop():
     BACKDROPS["tapestry"]().save("src/assets/backdrop.webp", quality=72, method=6)
 
 
+def smooth(pts, n=16):
+    """A closed curve through the given points."""
+    out = []
+    for i in range(len(pts)):
+        a, b, c, d = (pts[(i + k) % len(pts)] for k in (-1, 0, 1, 2))
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t**3) for p, q, r, s in zip(a, b, c, d)))
+    return out
+
+
+def build_card_back():
+    """The jewelled B of the app icon on the tapestry, inside the gilt frame of the first, leather version."""
+    leather_back = Image.open("tools/art/card-back-leather.webp").convert("RGB")
+    w, h = leather_back.size
+    cloth = tapestry().resize((400, 400), Image.LANCZOS)
+    im = Image.new("RGB", (w, h))
+    for y in range(-78, h, 400):
+        for x in range(-185, w, 400):
+            im.paste(cloth, (x, y))
+    im = im.point(lambda v: min(255, int(v * 1.25)))
+    # Darker towards the edges, and a pool of shade for the letter.
+    shade = Image.new("L", (w, h), 150)
+    d = ImageDraw.Draw(shade)
+    d.ellipse((-20, 20, w + 20, h - 20), fill=0)
+    shade = shade.filter(ImageFilter.GaussianBlur(70))
+    pool = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(pool).ellipse((80, 130, w - 80, h - 130), fill=150)
+    shade = ImageChops.lighter(shade, pool.filter(ImageFilter.GaussianBlur(45)))
+    im.paste((8, 10, 20), (0, 0), shade)
+    ring = Image.new("L", (w, h), 255)
+    d = ImageDraw.Draw(ring)
+    d.rectangle((32, 32, w - 33, h - 33), fill=0)
+    for x in (38, w - 39):
+        for y in (38, h - 39):
+            d.polygon([(x - 12, y), (x, y - 12), (x + 12, y), (x, y + 12)], fill=255)
+    im.paste(leather_back, (0, 0), ring)
+    icon = Image.open("public/pwa-512.png").convert("RGB")
+    k = 4
+    m = Image.new("L", (512 * k, 512 * k), 0)
+    bowl = [(290, 47), (333, 53), (365, 74), (385, 106), (389, 148), (377, 188), (350, 222), (346, 234), (373, 251), (395, 285), (403, 328), (397, 376), (376, 420), (342, 449), (298, 463)]
+    curve = smooth(bowl + [(200, 463), (200, 47)])[: 16 * (len(bowl) - 1) + 1]
+    stem = [(124, 464), (139, 447), (147, 425), (147, 100), (140, 74), (121, 47)]
+    ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in curve + stem], fill=255)
+    m = m.resize((512, 512), Image.LANCZOS)
+    size = 392
+    icon, m = icon.resize((size, size), Image.LANCZOS), m.resize((size, size), Image.LANCZOS)
+    x, y = (w - size) // 2 - 3, (h - size) // 2 + 1
+    drop = Image.new("L", (w, h), 0)
+    drop.paste(m, (x + 5, y + 9))
+    im.paste((3, 3, 8), (0, 0), drop.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.85)))
+    im.paste(icon, (x, y), m)
+    im.save("src/assets/card-back.webp", quality=84, method=6)
+
+
+# ---------------------------------------------------------------- home screen controls
+
+def plaque(w, h, cut, rim, metal, field, pores, shine=3.4):
+    """A metal-rimmed plaque with clipped corners, lit from above; returns the picture and its outline."""
+    def outline(i):
+        a, b = i, cut + i * 0.42
+        return [(a + b, a), (w - 1 - a - b, a), (w - 1 - a, a + b), (w - 1 - a, h - 1 - a - b), (w - 1 - a - b, h - 1 - a), (a + b, h - 1 - a), (a, h - 1 - a - b), (a, a + b)]
+    height = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(height)
+    for i in range(rim + 1):
+        t = i / rim
+        # A rounded moulding with a fine groove along its inner third.
+        v = 60 + 150 * math.sin(math.pi * min(1, t * 1.08)) ** 0.6 if t < 0.93 else 40
+        d.polygon(outline(i), fill=int(v - (55 if 0.62 < t < 0.72 else 0)))
+    inner = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(inner).polygon(outline(rim), fill=255)
+    grain = Image.effect_noise((w, h), 70).filter(ImageFilter.GaussianBlur(1.5))
+    grain = ImageOps.autocontrast(grain, cutoff=1).point(lambda v: 60 + (v - 128) // pores)
+    height.paste(grain, (0, 0), inner)
+    height = height.filter(ImageFilter.GaussianBlur(1.1))
+    clouds = Image.effect_noise((w // 24 + 2, h // 24 + 2), 80).resize((w, h), Image.BICUBIC)
+    # Shade gathering under the rim, a soft glow of candlelight on the upper half.
+    depth = ImageChops.offset(inner, 0, 5).filter(ImageFilter.GaussianBlur(rim * 0.7))
+    px, H_, I, C, D = [], height.load(), inner.load(), clouds.load(), depth.load()
+    for y in range(h):
+        for x in range(w):
+            dy = H_[x, min(h - 1, y + 1)] - H_[x, max(0, y - 1)]
+            dx = H_[min(w - 1, x + 1), y] - H_[max(0, x - 1), y]
+            k = I[x, y] / 255
+            tone = 1 + (C[x, y] - 128) / (1500 if k else 800)
+            shade = (0.45 + 0.55 * max(0, D[x, y] * 2 - 255) / 255) * (1.16 - 0.4 * y / h)
+            relief = (dy * 1.5 + dx * 0.8) * (1 if k > 0.5 else shine)
+            px.append(tuple(max(0, min(255, int((m * (1 - k) + c * k * shade) * tone + relief * (1 - k * 0.55) * m / 190))) for m, c in zip(metal, field)))
+    im = Image.new("RGB", (w, h))
+    im.putdata(px)
+    mask = Image.new("L", (w * 4, h * 4), 0)
+    ImageDraw.Draw(mask).polygon([(x * 4 + 2, y * 4 + 2) for x, y in outline(0)], fill=255)
+    return im, mask.resize((w, h), Image.LANCZOS)
+
+
+def ruby():
+    """The ruby on the left tip of the creator's sign, in its bronze setting."""
+    k = 8
+    logo = Image.open("src/assets/logo-blackout.webp").convert("RGB").crop((0, 174, 70, 238))
+    logo = logo.point(lambda v: min(255, int(v * 1.3)))
+    big = logo.resize((70 * k, 64 * k), Image.LANCZOS)
+    m = Image.new("L", big.size, 0)
+    ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in ((3, 32), (18, 18), (41, 7), (57, 19), (67, 33), (56, 46), (41, 58), (18, 46))], fill=255)
+    big.putalpha(m)
+    return big.resize((105, 96), Image.LANCZOS)
+
+
+def build_controls():
+    def with_shadow(art, mask, pad, drop):
+        im = Image.new("RGBA", (art.width + pad * 2, art.height + pad * 2), (0, 0, 0, 0))
+        cast = Image.new("L", im.size, 0)
+        cast.paste(mask, (pad, pad + drop))
+        im.putalpha(cast.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.75)))
+        im.paste(art.convert("RGB"), (pad, pad), mask)
+        return im
+
+    # Leather in a bronze rim: red everywhere, blue on Event cards, and a small one for the power button.
+    for name, size, field in (("red", (1080, 174), (118, 26, 19)), ("blue", (1080, 174), (30, 64, 104)), ("power", (210, 168), (118, 26, 19))):
+        art, mask = plaque(*size, 16, 18 if name != "power" else 12, (134, 97, 52), field, 5)
+        art.putalpha(mask)
+        art.save(f"src/assets/button-{name}.webp", quality=84, method=6)
+    gem = ruby()
+    with_shadow(gem, gem.getchannel("A"), 9, 4).save("src/assets/ruby.webp", quality=88, method=6)
+    # The sliding brass plate of the switch, and the square one that adds a name.
+    for name, size, rim in (("switch", (480, 126), 9), ("add", (132, 132), 10)):
+        art, mask = plaque(*size, 10, rim, (176, 134, 68), (190, 150, 82), 12, 1.7)
+        art.putalpha(mask)
+        art.save(f"src/assets/plate-{name}.webp", quality=84, method=6)
+
+
 # ---------------------------------------------------------------- medallions and tokens
 
 def relief(mask, colour, depth=5, dark=(48, 26, 10)):
@@ -626,6 +756,6 @@ def build_tokens():
 
 
 if __name__ == "__main__":
-    jobs = {"map": build_map, "paper": build_paper, "medals": build_medals, "tokens": build_tokens, "backdrop": build_backdrop}
+    jobs = {"map": build_map, "paper": build_paper, "medals": build_medals, "tokens": build_tokens, "backdrop": build_backdrop, "cardback": build_card_back, "controls": build_controls}
     for job in sys.argv[1:] or jobs:
         jobs[job]()
