@@ -14,6 +14,8 @@ interface PawnProps {
   isActive: boolean;
   /** Small offset, in board units, so pawns sharing a square don't fully overlap. */
   offset: { x: number; y: number };
+  /** Waiting on the crowded start square. */
+  small?: boolean;
 }
 
 const { viewBoxWidth: W, viewBoxHeight: H } = defaultBoardConfig;
@@ -51,7 +53,7 @@ function buildWalk(key: number, from: number, to: number, points: SquarePoint[])
   };
 }
 
-export function Pawn({ player, points, isActive, offset }: PawnProps) {
+export function Pawn({ player, points, isActive, offset, small }: PawnProps) {
   const character = getCharacter(player.characterId);
   const lastPosition = useRef(player.position);
   const walkId = useRef(0);
@@ -88,7 +90,7 @@ export function Pawn({ player, points, isActive, offset }: PawnProps) {
     >
       <div
         className={styles.offset}
-        style={{ transform: `translate(calc(${offset.x} * var(--u)), calc(${offset.y} * var(--u)))` }}
+        style={{ transform: `translate(calc(${offset.x} * var(--u)), calc(${offset.y} * var(--u))) scale(${small ? 0.72 : 1})` }}
       >
         <motion.div
           animate={isActive ? { y: [0, -3, 0] } : { y: 0 }}

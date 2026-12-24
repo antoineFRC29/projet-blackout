@@ -4,6 +4,8 @@ import squareStart from "../../assets/board/square-start.webp";
 import squareFinish from "../../assets/board/square-finish.webp";
 import squareAction from "../../assets/board/square-action.webp";
 import squareEvent from "../../assets/board/square-event.webp";
+import mugFull from "../../assets/board/mug-full.webp";
+import mugGiven from "../../assets/board/mug-given.webp";
 import styles from "./BoardSquare.module.css";
 
 interface BoardSquareProps {
@@ -14,13 +16,6 @@ interface BoardSquareProps {
 }
 
 const { viewBoxWidth: W, viewBoxHeight: H } = defaultBoardConfig;
-
-const MugIcon = (
-  <svg className={styles.mug} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 8h10v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM15 11h2.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H15" />
-    <path d="M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4" />
-  </svg>
-);
 
 const BackIcon = (
   <svg className={styles.back} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,16 +35,19 @@ function face(square: Square) {
       return <img src={squareEvent} alt="Case événement" className={styles.art} />;
     case "positive":
       return (
-        <>
-          {MugIcon}
+        <span className={styles.row}>
+          <img src={mugFull} alt="Boire" className={styles.mug} />
           <span className={styles.amount}>{square.goulees ?? 1}</span>
-        </>
+        </span>
       );
     case "negative":
       return (
         <>
+          <span className={styles.row}>
+            <img src={mugGiven} alt="" className={styles.mug} />
+            <span className={styles.amount}>{square.goulees ?? 1}</span>
+          </span>
           <span className={styles.give}>Donne</span>
-          <span className={styles.amount}>{square.goulees ?? 1}</span>
         </>
       );
     case "returnToStart":

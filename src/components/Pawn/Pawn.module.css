@@ -7,7 +7,7 @@
   height: var(--size);
   margin-left: calc(var(--size) / -2);
   /* Stands above its square so the square's face stays readable. */
-  margin-top: calc(-68 * var(--u));
+  margin-top: calc(-72 * var(--u));
 }
 
 .active {

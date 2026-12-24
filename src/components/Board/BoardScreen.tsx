@@ -35,6 +35,18 @@ const pawnOffsets = [
 ];
 const noOffset = { x: 0, y: 0 };
 
+/** Everyone waits together on the start medallion: smaller pawns, in rows above it so its name stays readable. */
+const startOffsets = [
+  { x: 0, y: -10 },
+  { x: -32, y: -4 },
+  { x: 32, y: -4 },
+  { x: -17, y: -38 },
+  { x: 17, y: -38 },
+  { x: 48, y: -36 },
+  { x: 60, y: -10 },
+  { x: 76, y: -38 },
+];
+
 interface BoardScreenProps {
   onEndGame: (players: Player[]) => void;
 }
@@ -166,7 +178,7 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "top center", aspectRatio: `${W} / ${H}` }}
           >
-            <BoardScene points={points} />
+            <BoardScene />
             {squares.map((square, i) => (
               <BoardSquare key={square.id} square={square} point={points[i]} isHalo={square.id === basileSquareId} />
             ))}
@@ -179,7 +191,8 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
                   player={p}
                   points={points}
                   isActive={p.id === currentPlayer.id}
-                  offset={pawnOffsets[idx] ?? noOffset}
+                  offset={(p.position === 0 ? startOffsets : pawnOffsets)[idx] ?? noOffset}
+                  small={p.position === 0}
                 />
               );
             })}

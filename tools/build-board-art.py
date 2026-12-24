@@ -1,0 +1,469 @@
+"""Builds the board's artwork in src/assets/board from the creator's originals (Fichier Cartes/).
+
+Run from the project root: python3 tools/build-board-art.py [map] [paper] [medals] [tokens]
+The road follows src/game/boardGeometry.ts: change both together.
+Needs Pillow only.
+"""
+import glob
+import math
+import random
+import sys
+import unicodedata
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+
+OUT = "src/assets/board/"
+CASES = "Fichier Cartes/Carte et Cases autres/"
+# Same numbers as defaultBoardConfig.
+W, H, COLS, MARGIN, START_Y, GAP = 366, 2548, 4, 50, 110, 132
+COUNT, FINISH, BULGE = 67, (183, 2402), 58
+S = 2  # exported pixels per board unit
+INK = (84, 52, 20)
+rnd = random.Random(7)
+
+
+def plain(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if ord(c) < 128)
+
+
+def character(key):
+    return Image.open(next(f for f in glob.glob("Fichier Cartes/Carte Personnages/*.png") if key in plain(f))).convert("RGB")
+
+
+def noise(size, blur, contrast=1.0):
+    """Seamless grey noise, 128-centred."""
+    if blur > 8:
+        # Wide clouds: a few random dots stretched smoothly (blurring fine noise this much leaves visible steps).
+        m = max(3, round(size[0] / blur / 2))
+        dots = Image.new("L", (m, m))
+        dots.putdata([rnd.randrange(256) for _ in range(m * m)])
+        t = Image.new("L", (m * 3, m * 3))
+        for i in range(9):
+            t.paste(dots, (i % 3 * m, i // 3 * m))
+        t = t.resize((size[0] * 3, size[1] * 3), Image.BICUBIC).crop((size[0], size[1], size[0] * 2, size[1] * 2))
+        return t.point(lambda v: int(128 + (v - 128) * contrast))
+    n = Image.effect_noise(size, 90)
+    t = Image.new("L", (size[0] * 3, size[1] * 3))
+    for i in range(9):
+        t.paste(n, (i % 3 * size[0], i // 3 * size[1]))
+    t = t.filter(ImageFilter.GaussianBlur(blur)).crop((size[0], size[1], size[0] * 2, size[1] * 2))
+    t = ImageOps.autocontrast(t, cutoff=1)
+    return t.point(lambda v: int(128 + (v - 128) * contrast))
+
+
+# ---------------------------------------------------------------- engravings
+
+def engrave(im, box, width, tone=0.45, fade=(0.07, 0.08, 0.07, 0.1), oval=False, strength=0.6):
+    """Turns a crop of a painting into a sepia ink drawing with soft edges."""
+    g = ImageOps.autocontrast(im.crop(box).convert("L"), cutoff=1)
+    w = int(width * S)
+    h = int(w * g.height / g.width)
+    g = g.resize((w, h), Image.LANCZOS)
+    inv = ImageOps.invert(g).filter(ImageFilter.GaussianBlur(5))
+    line = Image.new("L", g.size)
+    line.putdata([min(255, x * 255 // max(1, 255 - y)) for x, y in zip(g.getdata(), inv.getdata())])
+    line = line.point(lambda v: max(0, min(255, int((v - 150) * 255 / 95))))
+    ink = ImageOps.invert(ImageChops.multiply(line, g.point(lambda v: int(255 - (255 - v) * tone))))
+    k = Image.new("L", g.size, 0)
+    d = ImageDraw.Draw(k)
+    if oval:
+        p = min(w, h) * 0.1
+        d.rounded_rectangle((p, p, w - p, h - p), min(w, h) * 0.32, fill=255)
+        k = k.filter(ImageFilter.GaussianBlur(p * 0.6))
+    else:
+        l, t, r, b = fade[0] * w, fade[1] * h, fade[2] * w, fade[3] * h
+        d.rectangle((l, t, w - r, h - b), fill=255)
+        k = k.filter(ImageFilter.GaussianBlur(min(l, t, r, b) * 0.55))
+    return ImageChops.multiply(ink, k).point(lambda v: int(v * strength))
+
+
+def row_y(r):
+    return START_Y + r * GAP
+
+
+def gap_y(r):
+    return row_y(r) + 64
+
+
+# ---------------------------------------------------------------- road
+
+def road_points():
+    pts = []
+    step = (W - MARGIN * 2) / (COLS - 1)
+    for i in range(COUNT - 1):
+        r, c = divmod(i, COLS)
+        pts.append((MARGIN + (c if r % 2 == 0 else COLS - 1 - c) * step, row_y(r), 1 if r % 2 == 0 else -1))
+    pts.append((*FINISH, 1))
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        if a[1] == b[1]:
+            c1, c2 = (a[0], a[1]), (b[0], b[1])
+        elif abs(a[0] - b[0]) < 1:
+            c1, c2 = (a[0] + a[2] * BULGE, a[1]), (b[0] + a[2] * BULGE, b[1])
+        else:
+            c1, c2 = (a[0] + BULGE, a[1]), (b[0], a[1] + BULGE)
+        for k in range(200):
+            t = k / 200
+            u = 1 - t
+            out.append(tuple(u**3 * a[j] + 3 * u * u * t * c1[j] + 3 * u * t * t * c2[j] + t**3 * b[j] for j in (0, 1)))
+    # Even steps of half a unit along the way.
+    even, carry = [out[0]], 0.0
+    for p, q in zip(out, out[1:]):
+        d = math.dist(p, q)
+        while d and carry + d >= 0.5:
+            f = (0.5 - carry) / d
+            p = (p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f)
+            d = math.dist(p, q)
+            carry = 0.0
+            even.append(p)
+        carry += d
+    return even
+
+
+def draw_road(canvas):
+    k = 2  # supersampling
+    z = S * k
+    path = road_points()
+    n = len(path)
+
+    def at(s, t):
+        i = max(1, min(n - 2, int(s * 2)))
+        (x0, y0), (x1, y1) = path[i - 1], path[i + 1]
+        L = math.hypot(x1 - x0, y1 - y0) or 1
+        x, y = path[i]
+        return ((x - (y1 - y0) / L * t) * z, (y + (x1 - x0) / L * t) * z)
+
+    layer = Image.new("RGBA", (W * z, H * z), (*INK, 0))
+    d = ImageDraw.Draw(layer)
+    half, lanes = 13.5, 4
+    # Worn earth under the stones, with an uneven edge.
+    for i in range(0, n, 3):
+        r = (half + 2.2 + rnd.uniform(-0.8, 0.8)) * z
+        x, y = path[i][0] * z, path[i][1] * z
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(146, 109, 62, 255))
+    lane = half * 2 / lanes
+    total = n / 2
+    for j in range(lanes):
+        s = rnd.uniform(-6, 0)
+        while s < total:
+            length = rnd.uniform(6.5, 11.5)
+            a, b = s + 0.55, s + length - 0.55
+            t0, t1 = -half + j * lane + 0.5, -half + (j + 1) * lane - 0.5
+            c = 1.5
+            q = lambda v: v + rnd.uniform(-0.35, 0.35)
+            shape = [(a + c, t0), ((a + b) / 2, t0 - 0.2), (b - c, t0), (b, t0 + c), (b, t1 - c), (b - c, t1), ((a + b) / 2, t1 + 0.2), (a + c, t1), (a, t1 - c), (a, t0 + c)]
+            poly = [at(q(u), q(v)) for u, v in shape]
+            v = rnd.uniform(-1, 1)
+            base = (208 + 13 * v, 179 + 12 * v, 128 + 12 * v)
+            d.polygon(poly, fill=tuple(int(e * 0.84) for e in base) + (255,))
+            # Lit from above: the same stone, slightly smaller and higher.
+            cx = sum(p[0] for p in poly) / len(poly)
+            cy = sum(p[1] for p in poly) / len(poly)
+            d.polygon([(cx + (x - cx) * 0.86, cy + (y - cy) * 0.8 - 0.35 * z) for x, y in poly], fill=tuple(int(e) for e in base) + (255,))
+            s += length
+    layer = layer.resize((W * S, H * S), Image.LANCZOS)
+    shadow = Image.new("RGBA", layer.size, (60, 34, 10, 0))
+    shadow.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.45)))
+    canvas.alpha_composite(shadow, (0, 3))
+    canvas.alpha_composite(layer)
+
+
+# ---------------------------------------------------------------- map
+
+def mug_ring(d, x, y, r, a):
+    for k in range(3):
+        o = k * 0.9
+        s = rnd.uniform(0, 360)
+        d.arc([v * S for v in (x - r - o, y - r + o, x + r - o, y + r + o)], s, s + rnd.uniform(200, 320), fill=a, width=rnd.choice((2, 3)))
+
+
+def banner(canvas, x, y, colour, emblem):
+    k = 4
+    w, h = 46, 128
+    im = Image.new("RGBA", ((w + 12) * S * k, (h + 14) * S * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    z = S * k
+    P = lambda pts: [((px + 6) * z, (py + 6) * z) for px, py in pts]
+    cloth = P([(0, 4), (w, 4), (w, h - 6), (w / 2, h - 26), (0, h - 6)])
+    d.polygon(cloth, fill=(*colour, 255))
+    inner = P([(4, 4), (w - 4, 4), (w - 4, h - 14), (w / 2, h - 31), (4, h - 14)])
+    d.line(inner + inner[:1], fill=(222, 184, 104, 255), width=int(1.2 * z), joint="curve")
+    d.line(cloth + cloth[:1], fill=(58, 30, 12, 255), width=int(1.3 * z), joint="curve")
+    # Folds.
+    folds = Image.new("L", im.size, 0)
+    f = ImageDraw.Draw(folds)
+    for fx in (11, 24, 36):
+        f.rectangle([(fx + 6) * z, 10 * z, (fx + 10) * z, h * z], fill=70)
+    folds = ImageChops.multiply(folds.filter(ImageFilter.GaussianBlur(1.6 * z)), im.getchannel("A"))
+    im.paste((30, 12, 4, 255), (0, 0), folds)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([1 * z, 6 * z, (w + 11) * z, 11 * z], 2.4 * z, fill=(92, 58, 28, 255), outline=(50, 27, 10, 255), width=int(z))
+    for ex in (3, w + 9):
+        d.ellipse([(ex - 3) * z, 5.2 * z, (ex + 3) * z, 11.8 * z], fill=(201, 162, 74, 255), outline=(58, 30, 12, 255), width=int(z))
+    gold = (232, 198, 120, 255)
+    cx, cy = w / 2, 50
+    if emblem == "crown":
+        d.polygon(P([(cx - 13, cy + 8), (cx - 15, cy - 9), (cx - 7, cy - 1), (cx, cy - 13), (cx + 7, cy - 1), (cx + 15, cy - 9), (cx + 13, cy + 8)]), fill=gold)
+        d.polygon(P([(cx - 13, cy + 10), (cx + 13, cy + 10), (cx + 13, cy + 14), (cx - 13, cy + 14)]), fill=gold)
+    else:
+        d.polygon(P([(cx - 11, cy - 7), (cx + 6, cy - 7), (cx + 8, cy + 14), (cx - 13, cy + 14)]), fill=gold)
+        d.arc([v * z for v in (cx + 8, cy + 1, cx + 21, cy + 16)], -90, 90, fill=gold, width=int(3 * z))
+        for bx, by, r in ((cx - 9, cy - 9, 4.5), (cx - 2, cy - 11, 5.5), (cx + 5, cy - 9, 4.5)):
+            d.ellipse([(bx + 6 - r) * z, (by + 6 - r) * z, (bx + 6 + r) * z, (by + 6 + r) * z], fill=gold)
+    im = im.resize((im.width // k, im.height // k), Image.LANCZOS)
+    sh = Image.new("RGBA", im.size, (50, 26, 6, 0))
+    sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.5)))
+    pos = (int((x - w / 2 - 6) * S), int(y * S))
+    canvas.alpha_composite(sh, (max(0, pos[0]), pos[1] + 5))
+    canvas.alpha_composite(im, (max(0, pos[0]), pos[1]))
+
+
+def build_map():
+    ac = Image.open(CASES + "carte action.png").convert("RGB")
+    ev = Image.open(CASES + "carte évenement.png").convert("RGB")
+    ink = Image.new("L", (W * S, H * S), 0)
+
+    def put(mask, x, y):
+        """Lays a drawing down: x and y are its centre, in board units."""
+        box = (int(x * S - mask.width / 2), int(y * S - mask.height / 2))
+        full = Image.new("L", ink.size, 0)
+        full.paste(mask, box)
+        ink.paste(ImageChops.lighter(ink, full))
+
+    # The tavern, the way out through the village, the drunken road, the wilds, the castle.
+    put(engrave(ac, (110, 120, 755, 965), 366), 183, 344)
+    v = lambda key, box, w, x, r, **k: put(engrave(character(key), box, w, oval=True, tone=0.3, **k), x, gap_y(r))
+    v("germain", (70, 215, 345, 500), 116, 92, 4)
+    v("erwann", (75, 215, 290, 470), 104, 268, 4)
+    v("nathana", (70, 560, 270, 880), 82, 100, 5)
+    v("nathana", (520, 370, 785, 640), 122, 256, 5)
+    v("jules", (75, 640, 275, 850), 100, 104, 6)
+    v("boiteux", (590, 380, 775, 660), 84, 262, 6)
+    put(engrave(ev, (118, 345, 748, 1015), 366, fade=(0.07, 0.1, 0.07, 0.09)), 183, 1252)
+    v("antonin", (560, 760, 800, 990), 106, 104, 10)
+    v("antonin", (60, 650, 260, 980), 76, 262, 10)
+    v("damien", (90, 235, 300, 590), 76, 100, 11)
+    v("colosse", (65, 620, 300, 970), 80, 260, 11)
+    v("lucien", (90, 700, 330, 970), 108, 256, 12)
+    v("magnif", (105, 310, 300, 570), 86, 104, 12)
+    v("t-max", (90, 260, 775, 960), 124, 108, 13)
+    v("connetable", (560, 300, 760, 600), 80, 258, 14)
+    put(engrave(ev, (300, 125, 748, 388), 366, fade=(0.08, 0.1, 0.08, 0.12), strength=0.7), 183, 2200)
+
+    canvas = Image.new("RGBA", ink.size, (*INK, 0))
+    canvas.putalpha(ink)
+    # Tankard rings left on the paper. No red wine: the creator wants the drawings colourless.
+    stains = Image.new("L", ink.size, 0)
+    d = ImageDraw.Draw(stains)
+    for x, y, r, a in ((300, 1000, 30, 90), (64, 1500, 26, 80), (180, 1690, 32, 70), (306, 1880, 27, 80), (60, 2130, 24, 70), (30, 640, 22, 60)):
+        mug_ring(d, x, y, r, a)
+    st = Image.new("RGBA", ink.size, (110, 66, 22, 0))
+    st.putalpha(stains.filter(ImageFilter.GaussianBlur(1.4)))
+    canvas.alpha_composite(st)
+    draw_road(canvas)
+    banner(canvas, 45, FINISH[1] - 78, (122, 36, 24), "crown")
+    banner(canvas, 321, FINISH[1] - 78, (38, 66, 100), "mug")
+    canvas.save(OUT + "map.webp", quality=62, alpha_quality=55, method=6)
+
+
+def build_paper():
+    n = 512
+    size = (n, n)
+    big, mid, fine = noise(size, 60, 0.9), noise(size, 14, 0.8), noise(size, 0.8, 0.5)
+    fibres = Image.effect_noise((n, n // 24), 80).resize(size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(1))
+    px = []
+    for a, b, c, f in zip(big.getdata(), mid.getdata(), fine.getdata(), fibres.getdata()):
+        v = (a - 128) * 0.1 + (b - 128) * 0.07 + (c - 128) * 0.09 + (f - 128) * 0.05
+        px.append(tuple(min(255, int(e)) for e in (228 + v, 206 + v * 1.1, 158 + v * 1.35)))
+    im = Image.new("RGB", size)
+    im.putdata(px)
+    im.save(OUT + "paper.webp", quality=60, method=6)
+
+
+# ---------------------------------------------------------------- medallions and tokens
+
+def relief(mask, colour, depth=5, dark=(48, 26, 10)):
+    """Gives a flat shape bevelled edges lit from the top left, and a dark outline."""
+    height = mask.filter(ImageFilter.GaussianBlur(depth))
+    up = ImageChops.offset(height, depth // 2, depth // 2)
+    down = ImageChops.offset(height, -(depth // 2), -(depth // 2))
+    out = Image.new("RGBA", mask.size)
+    wear = noise(mask.size, 3, 0.9)
+    # Light where the surface faces the top left, worn in places.
+    out.putdata([
+        tuple(max(0, min(255, int(c + (dn - u) * 0.95 + (g - 128) * 0.3))) for c in colour) + (m,)
+        for u, dn, m, g in zip(up.getdata(), down.getdata(), mask.getdata(), wear.getdata())
+    ])
+    rim = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1))
+    base = Image.new("RGBA", mask.size, (*dark, 0))
+    base.putalpha(rim)
+    base.alpha_composite(out)
+    return base
+
+
+def swords(n):
+    big = n * 2
+    m = Image.new("L", (big, big), 0)
+    c = big / 2
+    parts = {"blade": [], "hilt": []}
+    for sign in (-1, 1):
+        blade = Image.new("L", (big, big), 0)
+        d = ImageDraw.Draw(blade)
+        u = big / 100
+        d.polygon([(c - 4.6 * u, 72 * u), (c - 3.6 * u, 14 * u), (c, 3 * u), (c + 3.6 * u, 14 * u), (c + 4.6 * u, 72 * u)], fill=255)
+        hilt = Image.new("L", (big, big), 0)
+        d = ImageDraw.Draw(hilt)
+        d.rounded_rectangle([c - 15 * u, 72 * u, c + 15 * u, 77.5 * u], 2.5 * u, fill=255)
+        d.rectangle([c - 2.8 * u, 76 * u, c + 2.8 * u, 90 * u], fill=255)
+        d.ellipse([c - 5 * u, 88 * u, c + 5 * u, 98 * u], fill=255)
+        parts["blade"].append(blade.rotate(sign * 42, Image.BICUBIC).resize((n, n), Image.LANCZOS))
+        parts["hilt"].append(hilt.rotate(sign * 42, Image.BICUBIC).resize((n, n), Image.LANCZOS))
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    for i in (0, 1):
+        out.alpha_composite(relief(parts["blade"][i], (168, 166, 158)))
+        out.alpha_composite(relief(parts["hilt"][i], (176, 122, 44)))
+    return out
+
+
+def scroll(n):
+    k = 2
+    b = n * k
+    u = b / 100
+
+    def layer(fn):
+        m = Image.new("L", (b, b), 0)
+        fn(ImageDraw.Draw(m))
+        return m.rotate(8, Image.BICUBIC).resize((n, n), Image.LANCZOS)
+
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.alpha_composite(relief(layer(lambda d: d.rectangle([27 * u, 24 * u, 73 * u, 76 * u], fill=255)), (222, 194, 140), 4))
+    text = Image.new("RGBA", (n, n), (96, 62, 28, 0))
+    text.putalpha(layer(lambda d: [d.rounded_rectangle([34 * u, y * u, x * u, (y + 3.4) * u], 1.5 * u, fill=255) for y, x in ((36, 66), (44, 66), (52, 50))]))
+    out.alpha_composite(text)
+    for y in (17, 71):
+        out.alpha_composite(relief(layer(lambda d: d.rounded_rectangle([19 * u, y * u, 81 * u, (y + 12) * u], 6 * u, fill=255)), (188, 146, 84)))
+    out.alpha_composite(relief(layer(lambda d: d.ellipse([49 * u, 48 * u, 73 * u, 72 * u], fill=255)), (138, 28, 20), 6))
+    out.alpha_composite(relief(layer(lambda d: d.ellipse([56 * u, 55 * u, 66 * u, 65 * u], fill=255)), (158, 40, 28), 4, (110, 18, 14)))
+    return out
+
+
+def round_alpha(im, n):
+    m = Image.new("L", (n * 4, n * 4), 0)
+    ImageDraw.Draw(m).ellipse((4, 4, n * 4 - 5, n * 4 - 5), fill=255)
+    im = im.convert("RGBA")
+    im.putalpha(m.resize((n, n), Image.LANCZOS))
+    return im
+
+
+def build_medals():
+    n = 720
+    for name, box, symbol, inner, reach, scale in (
+        ("action", (347, 22, 1062, 742), swords, 0.262, 0.352, 1.2),
+        ("event", (363, 42, 1046, 726), scroll, 0.300, 0.372, 1.0),
+    ):
+        im = Image.open(CASES + f"case {'action' if name == 'action' else 'évenement'}.png").convert("RGB").crop(box).resize((n, n), Image.LANCZOS)
+        # The word runs over the inner ring on both sides: cover it with the top and bottom of that ring.
+        turned = im.rotate(90, Image.BICUBIC)
+        c = n / 2
+        m = Image.new("L", (n, n), 0)
+        d = ImageDraw.Draw(m)
+        R, r = reach * n, inner * n
+        for a in (-27, 153):
+            d.pieslice((c - R, c - R, c + R, c + R), a, a + 54, fill=255)
+        im.paste(turned, (0, 0), m.filter(ImageFilter.GaussianBlur(2)))
+        # Fresh parchment over what is left of the word.
+        grain = noise((n, n), 40, 0.8)
+        fine = noise((n, n), 1.2, 0.5)
+        px = []
+        for i, (g, f) in enumerate(zip(grain.getdata(), fine.getdata())):
+            y, x = divmod(i, n)
+            dist = min(1.0, math.hypot(x - c, y - c) / r)
+            v = (g - 128) * 0.16 + (f - 128) * 0.1 - 62 * dist**3
+            px.append((int(218 + v), int(192 + v), int(142 + v)))
+        paper = Image.new("RGB", (n, n))
+        paper.putdata(px)
+        m = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(m).ellipse((c - r, c - r, c + r, c + r), fill=255)
+        im.paste(paper, (0, 0), m.filter(ImageFilter.GaussianBlur(4)))
+        s = int(r * 2 * scale)
+        sym = symbol(s)
+        o = int(c - s / 2)
+        im = im.convert("RGBA")
+        sh = Image.new("RGBA", sym.size, (40, 20, 5, 0))
+        sh.putalpha(sym.getchannel("A").filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.6)))
+        im.alpha_composite(sh, (o + 4, o + 8))
+        im.alpha_composite(sym, (o, o))
+        round_alpha(im.resize((240, 240), Image.LANCZOS), 240).save(OUT + f"square-{name}.webp", quality=82, method=6)
+
+
+def mug_art():
+    """The creator's tankard, cut out of the sign on Germain's card."""
+    box = (138, 290, 270, 450)
+    k = 3
+    im = character("germain").crop(box)
+    im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
+    # The tankard has a thick black outline: flood the wood around it, then keep only its own shape.
+    walls = im.convert("L").point(lambda v: 0 if v < 70 else 255).filter(ImageFilter.MinFilter(5))
+    w, h = im.size
+    for fx, fy in ((0.02, 0.3), (0.02, 0.6), (0.5, 0.02), (0.9, 0.1), (0.97, 0.5), (0.85, 0.75), (0.75, 0.47)):
+        p = (int(fx * w), int(fy * h))
+        if walls.getpixel(p) == 255:
+            ImageDraw.floodfill(walls, p, 128)
+    shape = walls.point(lambda v: 0 if v == 128 else 255)
+    ImageDraw.floodfill(shape, (int(0.4 * w), int(0.6 * h)), 200)
+    out = shape.point(lambda v: 255 if v == 200 else 0).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    im = im.convert("RGBA")
+    im.putalpha(out)
+    n = max(im.size) + 60
+    square = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    square.alpha_composite(im, ((n - im.width) // 2, (n - im.height) // 2))
+    return square
+
+
+def build_tokens():
+    n = 480
+    c = n / 2
+    for name, metal, wood in (
+        ("drink", (72, 100, 56), (232, 208, 156)),
+        ("give", (168, 92, 36), (238, 202, 138)),
+        ("back", (96, 84, 74), (226, 204, 160)),
+    ):
+        grain = Image.effect_noise((6, n // 4), 90).resize((n, n), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.5))
+        wear = noise((n, n), 5, 0.9)
+        wears = list(wear.getdata())
+        px = []
+        rim, inner = 0.985, 0.845
+        for i, g in enumerate(grain.getdata()):
+            y, x = divmod(i, n)
+            dx, dy = (x - c) / c, (y - c) / c
+            q = math.hypot(dx, dy)
+            if q > inner:
+                t = (q - inner) / (rim - inner) * 2 - 1  # -1 inside edge, 1 outside edge
+                light = -(dx + dy * 1.4) / (q * 1.72) * t
+                v = 70 * light + 14 * (1 - t * t) + (wears[i] - 128) * 0.34
+                if abs(t) > 0.86:
+                    v -= 58
+                px.append(tuple(max(0, min(255, int(m + v))) for m in metal))
+            else:
+                v = (g - 128) * 0.34 - 58 * max(0.0, (q / inner - 0.72) / 0.28) ** 2 - dy * 6
+                px.append(tuple(max(0, min(255, int(w + v))) for w in wood))
+        im = Image.new("RGB", (n, n))
+        im.putdata(px)
+        d = ImageDraw.Draw(im)
+        mid = (rim + inner) / 2 * c
+        for a in range(8):
+            x, y = c + mid * math.cos(math.radians(a * 45 + 22.5)), c + mid * math.sin(math.radians(a * 45 + 22.5))
+            d.ellipse((x - 9, y - 8, x + 9, y + 10), fill=(48, 28, 12))
+            d.ellipse((x - 8, y - 9, x + 8, y + 7), fill=(214, 178, 100))
+            d.ellipse((x - 5, y - 7, x + 1, y - 1), fill=(255, 238, 190))
+        round_alpha(im.resize((240, 240), Image.LANCZOS), 240).save(OUT + f"token-{name}.webp", quality=80, method=6)
+    mug = mug_art()
+    for name, art in (("full", mug), ("given", mug.rotate(22, Image.BICUBIC))):
+        art = art.crop(art.getbbox())
+        art.thumbnail((120, 120), Image.LANCZOS)
+        art.save(OUT + f"mug-{name}.webp", quality=85, method=6)
+
+
+if __name__ == "__main__":
+    jobs = {"map": build_map, "paper": build_paper, "medals": build_medals, "tokens": build_tokens}
+    for job in sys.argv[1:] or jobs:
+        jobs[job]()

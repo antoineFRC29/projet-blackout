@@ -1,4 +1,11 @@
-.scene {
+/* Wider than the board, so no edge shows when the camera pulls back. */
+.paper {
+  position: absolute;
+  inset: 0 -80%;
+  background: url("../../assets/board/paper.webp") center top / 256px;
+}
+
+.map {
   position: absolute;
   inset: 0;
   display: block;

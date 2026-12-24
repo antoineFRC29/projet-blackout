@@ -56,7 +56,7 @@
   transform: translateY(1px);
 }
 
-/* The parchment map in its brass frame: the paper stays put while the track scrolls over it. */
+/* The parchment map in its brass frame. */
 .mapFrame {
   position: relative;
   flex: 1;
@@ -65,7 +65,7 @@
   border: 3px solid var(--color-amber);
   border-radius: var(--radius-plate);
   overflow: hidden;
-  background: radial-gradient(ellipse at 45% 35%, #f3e6c4 0%, #e3cd9c 55%, #b8975f 100%);
+  background: #e4ce9e url("../../assets/board/paper.webp") center top / 256px;
   box-shadow: 0 0 0 3px #3a2415;
 }
 
@@ -75,7 +75,8 @@
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  box-shadow: inset 0 0 40px rgba(90, 56, 22, 0.55);
+  /* Edges browned by years of candle smoke. */
+  box-shadow: inset 0 0 14px rgba(62, 32, 8, 0.6), inset 0 0 46px rgba(98, 58, 20, 0.6);
 }
 
 .boardScroll {

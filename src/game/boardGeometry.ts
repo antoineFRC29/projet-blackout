@@ -19,20 +19,19 @@ export interface BoardLayoutConfig {
   finish: { x: number; y: number };
 }
 
-/** All board sizes are expressed in these units; CSS scales them with the board's width. */
+/** The painted map (`src/assets/board/map.webp`) follows these numbers: after a change, update and
+ *  re-run `tools/build-board-art.py`.
+ *  All board sizes are expressed in these units; CSS scales them with the board's width. */
 export const defaultBoardConfig: BoardLayoutConfig = {
   count: 67,
   viewBoxWidth: 366,
-  viewBoxHeight: 2520,
+  viewBoxHeight: 2548,
   cols: 4,
   marginX: 50,
-  startY: 82,
+  startY: 110,
   rowGap: 132,
-  finish: { x: 183, y: 2374 },
+  finish: { x: 183, y: 2402 },
 };
-
-/** How far a U-turn at the end of a row bulges out past its two squares. */
-const TURN_BULGE = 58;
 
 /**
  * Classic jeu-de-l'oie "snake" track: squares run in rows that alternate
@@ -56,24 +55,4 @@ export function generateBoardPoints(config: BoardLayoutConfig = defaultBoardConf
   }
   points.push({ ...finish, angle: 0 });
   return points;
-}
-
-/** The road drawn under the squares: straight rows, round U-turns, a last bend to the finish. */
-export function trackPath(points: SquarePoint[]): string {
-  if (points.length === 0) return "";
-  const n = (v: number) => v.toFixed(1);
-  let d = `M${n(points[0].x)} ${n(points[0].y)}`;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
-    if (a.y === b.y) {
-      d += `H${n(b.x)}`;
-    } else if (Math.abs(a.x - b.x) < 1) {
-      const out = a.angle === 0 ? TURN_BULGE : -TURN_BULGE;
-      d += `C${n(a.x + out)} ${n(a.y)} ${n(b.x + out)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`;
-    } else {
-      d += `C${n(a.x + TURN_BULGE)} ${n(a.y)} ${n(b.x)} ${n(a.y + TURN_BULGE)} ${n(b.x)} ${n(b.y)}`;
-    }
-  }
-  return d;
 }
