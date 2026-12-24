@@ -113,7 +113,7 @@
   position: relative;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 40px;
+  font-size: var(--text-2xl);
   letter-spacing: 0.08em;
   color: var(--button-text);
 }
@@ -124,7 +124,7 @@
   display: flex;
   justify-content: center;
   padding: 7px;
-  border-radius: 24px;
+  border-radius: 14px;
   background: linear-gradient(160deg, #f6e2a4 0%, #a97f2e 30%, #6d4c18 55%, #e6c472 80%, #8a6420 100%);
   box-shadow: 0 0 0 2px var(--color-ink), 0 0 50px rgba(255, 196, 90, 0.55), 0 26px 50px rgba(0, 0, 0, 0.75);
   overflow: hidden;
@@ -136,7 +136,7 @@
   height: auto;
   max-width: min(74vw, 340px);
   max-height: 50svh;
-  border-radius: 18px;
+  border-radius: 8px;
 }
 
 /* A single glint sweeping across the card once it has landed. */
@@ -158,7 +158,7 @@
 
 .name {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: var(--text-2xl);
   line-height: 1.05;
   color: var(--color-brass-light);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
@@ -166,7 +166,7 @@
 
 .player {
   margin-top: 4px;
-  font-size: 18px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--text-on-ground);
 }
@@ -176,12 +176,12 @@
   min-height: 54px;
   flex-shrink: 0;
   border: var(--button-border);
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: var(--text-xl);
 }
 
 .button:focus-visible {
@@ -199,7 +199,7 @@
   }
 
   .ribbon h2 {
-    font-size: 30px;
+    font-size: var(--text-2xl);
   }
 
   .card img {
@@ -207,17 +207,17 @@
   }
 
   .name {
-    font-size: 25px;
+    font-size: var(--text-xl);
   }
 
   .player {
     margin-top: 0;
-    font-size: 15px;
+    font-size: var(--text-sm);
   }
 
   .button {
     min-height: 44px;
-    font-size: 23px;
+    font-size: var(--text-lg);
   }
 }
 

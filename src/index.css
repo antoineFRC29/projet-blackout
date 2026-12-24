@@ -1,8 +1,8 @@
 /* Latin subset only: it covers French (accents, œ, « » and curly quotes). */
-@import "@fontsource/alegreya-sans/latin-500.css";
-@import "@fontsource/alegreya-sans/latin-700.css";
-@import "@fontsource/alegreya-sans/latin-800.css";
-@import "@fontsource/pirata-one/latin-400.css";
+@import "@fontsource/alegreya/latin-500.css";
+@import "@fontsource/alegreya/latin-700.css";
+@import "@fontsource/alegreya/latin-800.css";
+@import "@fontsource/almendra/latin-700.css";
 @import "./theme/tokens.css";
 
 * {
@@ -18,8 +18,9 @@ body {
 body {
   font-family: var(--font-body);
   font-weight: 500;
-  /* Pirata One only exists in one weight: never let the browser fake a bold one. */
+  /* Only the weights imported above exist: never let the browser fake another. */
   font-synthesis: none;
+  font-variant-numeric: lining-nums;
   color: var(--text-on-ground);
   background: var(--wood);
   background-color: var(--color-ground);

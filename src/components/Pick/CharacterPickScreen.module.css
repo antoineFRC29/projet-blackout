@@ -18,7 +18,7 @@
 .kicker {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14.5px;
+  font-size: var(--text-sm);
   color: var(--text-on-ground);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
@@ -48,8 +48,9 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: rgba(23, 14, 8, 0.88);
-  border: 1px solid rgba(201, 162, 74, 0.55);
+  background: var(--plate-bg);
+  box-shadow: var(--plate-shadow);
+  border: var(--plate-border);
   border-radius: var(--radius-card);
   font-family: inherit;
 }
@@ -93,14 +94,14 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--text-md);
   color: var(--text-on-ground);
 }
 
 .power {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--text-on-ground-soft);
 }
@@ -114,7 +115,7 @@
   flex-shrink: 0;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-on-ground-soft);

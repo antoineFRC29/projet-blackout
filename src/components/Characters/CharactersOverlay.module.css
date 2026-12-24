@@ -2,7 +2,6 @@
   position: fixed;
   inset: 0;
   background: rgba(16, 9, 4, 0.78);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -41,14 +40,14 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: var(--text-lg);
   color: var(--color-ink);
 }
 
 .subtitle {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--text-on-paper-soft);
   margin-top: 3px;
 }
@@ -59,7 +58,7 @@
   padding: 5px 0;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--text-sm);
   color: var(--color-amber-deep);
 }
 
@@ -71,7 +70,7 @@
   border-radius: 50%;
   background: rgba(42, 26, 16, 0.06);
   color: var(--text-on-paper-soft);
-  font-size: 18px;
+  font-size: var(--text-md);
   line-height: 1;
 }
 
@@ -118,7 +117,7 @@
   justify-content: center;
   color: var(--text-on-ground);
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: var(--text-lg);
   overflow: hidden;
 }
 
@@ -139,14 +138,14 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--text-lg);
   color: var(--color-ink);
 }
 
 .power {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--text-on-paper-soft);
 }
@@ -183,7 +182,7 @@
 .detailPower {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 15.5px;
+  font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--text-on-paper);
   max-width: 40ch;
@@ -197,9 +196,9 @@
   width: 100%;
   padding: 13px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--text-lg);
   border: var(--button-border);
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
@@ -224,7 +223,7 @@
   border-radius: 50%;
   background: rgba(42, 26, 16, 0.06);
   color: var(--color-ink);
-  font-size: 20px;
+  font-size: var(--text-lg);
   line-height: 1;
 }
 
@@ -235,7 +234,7 @@
 .navCount {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14.5px;
+  font-size: var(--text-sm);
   color: var(--text-on-paper-soft);
   min-width: 44px;
   text-align: center;

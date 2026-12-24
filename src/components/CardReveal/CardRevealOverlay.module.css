@@ -24,7 +24,7 @@
   width: min(348px, 100%);
   max-height: 100%;
   padding: 8px;
-  border-radius: 24px;
+  border-radius: 14px;
   background: linear-gradient(160deg, #f0d998 0%, #a97f2e 30%, #6d4c18 55%, #d8b663 80%, #8a6420 100%);
   box-shadow: 0 0 0 2px var(--color-ink), 0 26px 50px rgba(0, 0, 0, 0.75);
 }
@@ -35,7 +35,7 @@
   min-height: 0;
   overflow-y: auto;
   padding: 6px;
-  border-radius: 17px;
+  border-radius: 8px;
   background: #2e1b0e;
 }
 
@@ -48,7 +48,7 @@
   flex-shrink: 1;
   min-height: 96px;
   border: 2px solid var(--color-amber);
-  border-radius: 12px 12px 4px 4px;
+  border-radius: 3px;
 }
 
 .art {
@@ -101,7 +101,7 @@
 .ribbon span {
   position: relative;
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: var(--text-xl);
   letter-spacing: 0.06em;
   color: var(--button-text);
 }
@@ -113,7 +113,7 @@
   gap: 10px;
   margin-top: 6px;
   padding: 14px 16px 16px;
-  border-radius: 4px 4px 12px 12px;
+  border-radius: 3px;
   background: var(--parchment);
   box-shadow: inset 0 0 26px rgba(110, 70, 25, 0.45);
   color: var(--color-ink);
@@ -123,7 +123,7 @@
 .parchment:first-child {
   margin-top: 0;
   padding-top: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
 }
 
 .seal {
@@ -160,33 +160,33 @@
 .title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 40px;
+  font-size: var(--text-2xl);
   line-height: 1.04;
   text-wrap: balance;
 }
 
 .title.medium {
-  font-size: 31px;
+  font-size: var(--text-2xl);
 }
 
 .title.long {
-  font-size: 24px;
+  font-size: var(--text-xl);
 }
 
 .body {
-  font-size: 24px;
+  font-size: var(--text-xl);
   font-weight: 800;
   line-height: 1.22;
   text-wrap: balance;
 }
 
 .body.medium {
-  font-size: 20px;
+  font-size: var(--text-lg);
   font-weight: 700;
 }
 
 .body.long {
-  font-size: 17px;
+  font-size: var(--text-md);
   font-weight: 700;
 }
 
@@ -210,10 +210,11 @@
   gap: 10px;
   padding: 4px 14px 4px 6px;
   border: 1px dashed #6e4d23;
-  border-radius: 40px;
+  border-radius: var(--radius-plate);
   background: rgba(74, 47, 24, 0.14);
-  font-family: var(--font-display);
-  font-size: 28px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--text-xl);
   line-height: 1.2;
 }
 
@@ -244,12 +245,12 @@
   min-height: 52px;
   margin-top: 4px;
   border: var(--button-border);
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: var(--text-xl);
   letter-spacing: 0.04em;
 }
 
@@ -279,7 +280,7 @@
   }
 
   .ribbon span {
-    font-size: 20px;
+    font-size: var(--text-lg);
   }
 
   .parchment {
@@ -289,27 +290,27 @@
   }
 
   .title {
-    font-size: 28px;
+    font-size: var(--text-xl);
   }
 
   .title.medium {
-    font-size: 24px;
+    font-size: var(--text-xl);
   }
 
   .title.long {
-    font-size: 19px;
+    font-size: var(--text-md);
   }
 
   .body {
-    font-size: 19px;
+    font-size: var(--text-md);
   }
 
   .body.medium {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
 
   .body.long {
-    font-size: 14.5px;
+    font-size: var(--text-sm);
   }
 
   .divider {
@@ -317,7 +318,7 @@
   }
 
   .move {
-    font-size: 21px;
+    font-size: var(--text-lg);
   }
 
   .move img {
@@ -328,7 +329,7 @@
   .button {
     min-height: 44px;
     margin-top: 2px;
-    font-size: 22px;
+    font-size: var(--text-lg);
   }
 
   .seal {

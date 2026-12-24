@@ -1,0 +1,106 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 20px 16px;
+  background: rgba(16, 9, 4, 0.82);
+}
+
+.card {
+  position: relative;
+  width: min(348px, 100%);
+  max-height: min(100%, 620px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 46px 14px 14px;
+  background: var(--parchment);
+  color: var(--color-ink);
+  border: 3px solid var(--color-amber);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 3px #3a2415, var(--shadow-card);
+  text-align: center;
+}
+
+/* The deciding player's medallion, set into the top edge of the card. */
+.chooser {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  width: 80px;
+  height: 80px;
+  margin-left: -40px;
+  border-radius: 50%;
+  border: 3px solid var(--color-amber);
+  box-shadow: 0 0 0 3px #3a2415, 0 6px 12px rgba(0, 0, 0, 0.5);
+  object-fit: cover;
+}
+
+.question {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.list {
+  list-style: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.list li + li {
+  border-top: 1px solid rgba(110, 77, 35, 0.4);
+}
+
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px;
+  border: none;
+  background: none;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.option:active {
+  background: rgba(110, 70, 25, 0.22);
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: -3px;
+}
+
+.token {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-amber-deep);
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.character {
+  font-size: var(--text-sm);
+  color: var(--text-on-paper-soft);
+}

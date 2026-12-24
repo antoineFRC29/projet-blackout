@@ -38,12 +38,13 @@ export function TurnBanner({ player, hasPower, powerDisabled, powerLabel, onUseP
             className={styles.powerBtn}
             onClick={onUsePower}
             disabled={powerDisabled}
-            aria-label={powerLabel}
-            title={powerLabel}
+            aria-label={powerLabel === "Pouvoir" ? "Utiliser le pouvoir" : `Pouvoir : ${powerLabel}`}
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M13.5 2L5 13.5h6L10 22l9-12.5h-6z" />
+            {/* A torch flame. */}
+            <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+              <path d="M12.500 1c.8 4.300 6.500 6.700 6.500 13a7 7 0 0 1-14 0c0-3.200 1.700-4.800 2.600-7.300 1.200.9 1.900 2 2.100 3.400C11.600 7.800 12.700 4.800 12.500 1ZM12.200 12c-.4 2-2.700 2.800-2.700 5.200a2.600 2.600 0 0 0 5.200 0c0-2-1.700-3-2.500-5.200Z" />
             </svg>
+            <span>{powerLabel}</span>
           </button>
         )}
       </motion.div>

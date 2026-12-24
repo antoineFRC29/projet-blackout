@@ -65,11 +65,9 @@ import carlToken from "../assets/characters/tokens/carl.webp";
  *   implemented as a halo drawn on Basile's current square, see BoardScreen.
  * - antoine / etienne / tmax: permanent passive dice modifiers — halved,
  *   doubled, +6 respectively — applied to every roll they make.
- * - pierre: immune to negative (malus) squares entirely. The creator's
- *   newest note narrows this to "cartes action catégorisées comme malus" —
- *   that category doesn't exist yet in the placeholder action-card data, so
- *   for now this covers board malus squares only; revisit once the real
- *   Action/Event card lists (and their malus tagging) land.
+ * - pierre: never drinks on a "drink" square, and hands out goulées normally on
+ *   "Donne" squares (confirmed by the creator). Goulées other players give him
+ *   still count.
  * - lucien: rolling a double (both dice equal) pops a non-blocking toast
  *   with his power text as a prompt for the group's own real-world action
  *   ("se fait hors application") — doesn't touch game state.

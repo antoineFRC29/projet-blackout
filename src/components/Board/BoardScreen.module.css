@@ -35,13 +35,14 @@
   justify-content: center;
   border-radius: 50%;
   border: 2px solid var(--color-amber);
-  background: #1d120b;
+  background: radial-gradient(circle at 40% 30%, #4a2f18, #1d120b 70%);
+  box-shadow: inset 0 0 0 2px #0f0804, 0 3px 6px rgba(0, 0, 0, 0.6);
   color: var(--color-brass-light);
 }
 
 .roundBtn svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .roundBtn:active {
@@ -55,7 +56,7 @@
   min-height: 0;
   margin: 0 12px;
   border: 3px solid var(--color-amber);
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
   overflow: hidden;
   background: radial-gradient(ellipse at 45% 35%, #f3e6c4 0%, #e3cd9c 55%, #b8975f 100%);
   box-shadow: 0 0 0 3px #3a2415;

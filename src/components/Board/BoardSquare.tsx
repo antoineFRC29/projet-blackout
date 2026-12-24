@@ -59,14 +59,12 @@ function face(square: Square) {
 
 export function BoardSquare({ square, point, isHalo }: BoardSquareProps) {
   const position = { left: `${(point.x / W) * 100}%`, top: `${(point.y / H) * 100}%` };
-  const caption =
-    square.type === "action" ? `${square.id} · Action` : square.type === "event" ? `${square.id} · Événement` : square.id;
 
   return (
     <div className={`${styles.square} ${styles[square.type]}`} style={position}>
       <div className={`${styles.disc} ${isHalo ? styles.halo : ""}`}>{face(square)}</div>
       {/* The start medallion names itself; every other square carries its number. */}
-      {square.type !== "start" && <span className={styles.caption}>{caption}</span>}
+      {square.type !== "start" && <span className={styles.caption}>{square.id}</span>}
     </div>
   );
 }

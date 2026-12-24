@@ -45,8 +45,23 @@ function cancelPendingStep() {
   pendingStep = null;
 }
 
+/** "Lucien l'Alchimiste (Thomas)": the table knows each other by first name. */
 function characterName(player: Player): string {
-  return getCharacter(player.characterId)?.name ?? player.name;
+  const character = getCharacter(player.characterId);
+  return character ? `${character.name} (${player.name})` : player.name;
+}
+
+function goulees(amount: number): string {
+  return `${amount} goulée${amount > 1 ? "s" : ""}`;
+}
+
+/** How long the longest pawn move between two board states takes to play out; 0 if nothing moves. */
+function walkTime(before: Player[], after: Player[]): number {
+  const squaresCrossed = Math.max(
+    0,
+    ...after.map((p) => Math.abs(p.position - (before.find((b) => b.id === p.id)?.position ?? p.position)))
+  );
+  return squaresCrossed === 0 ? 0 : Math.min(squaresCrossed * HOP_DURATION_MS, MAX_WALK_MS) + WALK_BUFFER_MS;
 }
 
 function rollTwoDice(): number {
@@ -59,6 +74,19 @@ function alive(players: Player[]): Player[] {
 
 /** Turns Céssou must wait before his power unlocks, and again between each use. */
 const CESSOU_POWER_COOLDOWN_TURNS = 5;
+
+/** Jules and Erwann can only duel each other. */
+const DUEL_RIVALS: Record<string, string> = { jules: "erwann", erwann: "jules" };
+
+function duelRival(character: ReturnType<typeof getCharacter>, players: Player[]): Player | undefined {
+  return character && alive(players).find((p) => p.characterId === DUEL_RIVALS[character.id]);
+}
+
+/** Whether a character has a power button at all in this game: a duellist without his rival has none. */
+export function hasUsablePower(character: ReturnType<typeof getCharacter>, players: Player[]): boolean {
+  if (!character?.hasInGamePower) return false;
+  return !(character.id in DUEL_RIVALS) || !!duelRival(character, players);
+}
 
 /** Whether a player's character power is currently usable — most button powers are once-per-game
  *  (`powerUsed`), but Céssou's recharges on a turn-count timer instead. */
@@ -94,6 +122,9 @@ interface GameState {
   /** Set when a power needs a target player picked (currently Corentin's swap). */
   pendingPowerChoice: PendingPowerChoice | null;
   reveal: Reveal | null;
+  /** The board as it will be once the card on screen (`reveal` or `powerResult`) is dismissed:
+   *  the group reads why a pawn moves first, then watches it move. */
+  playersAfterReveal: Player[] | null;
   winnerId: string | null;
   /** Squares armed by a power (Carl) to add onto the very next roll's total, then consumed. */
   pendingDiceBonus: number;
@@ -199,16 +230,24 @@ function resolveSquare(
 
   switch (square.type) {
     case "positive": {
+      const character = getCharacter(player.characterId);
+      if (character?.id === "pierre") {
+        reveal = {
+          kind: "positive",
+          title: "Pouvoir de Pierre",
+          body: `Aucun malus ne peut l'atteindre : ${player.name} ne boit pas !`,
+          image: character.image,
+        };
+        break;
+      }
       const amount = (square.goulees ?? 1) * multiplier;
       updated.goulees += amount;
-      reveal = { kind: "positive", title: "Case bonus", body: `+${amount} goulée${amount > 1 ? "s" : ""} !` };
+      reveal = { kind: "positive", title: "À boire !", body: `${player.name} boit ${goulees(amount)}.` };
       break;
     }
     case "negative": {
       // Only reached when there's no living opponent to choose from — resolve on the spot.
-      const amount = (square.goulees ?? 1) * multiplier;
-      updated.goulees = Math.max(0, updated.goulees - amount);
-      reveal = { kind: "negative", title: "Case malus", body: `Perd ${amount} goulée${amount > 1 ? "s" : ""}.` };
+      reveal = { kind: "negative", title: "À distribuer", body: "Plus personne à qui donner des goulées." };
       break;
     }
     case "returnToStart":
@@ -245,6 +284,49 @@ function resolveSquare(
   return { player: updated, players: all, reveal };
 }
 
+/** Hands the turn to the next player, announcing a skipped or eliminated one along the way. */
+function nextTurn(state: GameState): GameState {
+  const nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  const nextPlayer = state.players[nextIndex];
+
+  if (nextPlayer.isDead) {
+    return {
+      ...state,
+      currentPlayerIndex: nextIndex,
+      reveal: {
+        kind: "info",
+        title: "Élimination",
+        body: `${characterName(nextPlayer)} est éliminé et ne joue plus.`,
+        image: getCharacter(nextPlayer.characterId)?.image,
+      },
+    };
+  }
+
+  const nextChar = getCharacter(nextPlayer.characterId);
+  const turnsPlayed = (nextPlayer.turnsPlayed ?? 0) + 1;
+  const loicSkip = nextChar?.id === "loic" && turnsPlayed % 4 === 0;
+  const eventSkip = !!nextPlayer.skipNextTurn;
+  const players = state.players.map((p) => (p.id === nextPlayer.id ? { ...p, turnsPlayed, skipNextTurn: false } : p));
+
+  if (loicSkip || eventSkip) {
+    return {
+      ...state,
+      players,
+      currentPlayerIndex: nextIndex,
+      reveal: {
+        kind: "info",
+        title: loicSkip ? "Pouvoir de Loïc" : "Tour passé",
+        body: loicSkip
+          ? "« Tu veux pas t'inscrire à la croisade Hyrox ? » — Faut se coucher avant 18h pour bien récupérer. Loïc passe son tour."
+          : `${characterName(nextPlayer)} passe son tour.`,
+        image: loicSkip ? nextChar?.image : undefined,
+      },
+    };
+  }
+
+  return { ...state, reveal: null, currentPlayerIndex: nextIndex, players };
+}
+
 export const useGameStore = create<GameState>((set, get) => ({
   players: [],
   currentPlayerIndex: 0,
@@ -254,6 +336,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   pendingMalus: null,
   pendingPowerChoice: null,
   reveal: null,
+  playersAfterReveal: null,
   winnerId: null,
   pendingDiceBonus: 0,
   lastMoveTotal: 0,
@@ -274,7 +357,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   startGame: (players) => {
     cancelPendingStep();
     set({
-      players,
+      // The opening player's first turn starts now; everyone else's is counted when it comes up.
+      players: players.map((p, i) => (i === 0 ? { ...p, turnsPlayed: 1 } : p)),
       currentPlayerIndex: 0,
       dieValues: [1, 1],
       isRolling: false,
@@ -282,6 +366,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       pendingMalus: null,
       pendingPowerChoice: null,
       reveal: null,
+      playersAfterReveal: null,
       winnerId: null,
       pendingDiceBonus: 0,
       lastMoveTotal: 0,
@@ -382,18 +467,6 @@ export const useGameStore = create<GameState>((set, get) => ({
         const multiplier = actingCharacter?.id === "basile" ? 2 : 1;
 
         if (landedSquare.type === "negative") {
-          if (actingCharacter?.id === "pierre") {
-            set({
-              isResolving: false,
-              reveal: {
-                kind: "negative",
-                title: "Case malus",
-                body: "«Trop beau.. Trop merveilleux» — Aucun malus ne peut atteindre Pierre !",
-                image: actingCharacter.image,
-              },
-            });
-            return;
-          }
           const opponents = alive(current).filter((p) => p.id !== currentMoved.id);
           if (opponents.length > 0) {
             // Let the player pick who pays the price, rather than picking for them.
@@ -424,19 +497,17 @@ export const useGameStore = create<GameState>((set, get) => ({
         // afterwards never ends the game (see the "advance" case in applyActionCardEffect).
         const winnerId = currentMoved.position === lastSquareId ? finalPlayer.id : get().winnerId;
 
-        // A card/square effect (Action-card advance, "retour à la case départ") can move the
-        // pawn again beyond where it just walked to — apply that move now, so it's visible,
-        // and hold the reveal card until that second hop has actually finished playing out.
-        const extraSquares = Math.abs(finalPlayer.position - currentMoved.position);
-        if (extraSquares > 0) {
-          set({ players: resolved, actionDeck, eventDeck });
-          const extraWalkMs = Math.min(extraSquares * HOP_DURATION_MS, MAX_WALK_MS) + WALK_BUFFER_MS;
-          schedule(() => {
-            set({ isResolving: false, reveal, winnerId });
-          }, extraWalkMs);
-        } else {
-          set({ isResolving: false, players: resolved, reveal, actionDeck, eventDeck, winnerId });
-        }
+        // A card/square effect can move pawns again: hold that move until the card is dismissed.
+        const movesAgain = walkTime(current, resolved) > 0;
+        set({
+          isResolving: false,
+          players: movesAgain ? current : resolved,
+          playersAfterReveal: movesAgain ? resolved : null,
+          reveal,
+          actionDeck,
+          eventDeck,
+          winnerId,
+        });
       }, walkMs);
     }, ROLL_DURATION_MS);
   },
@@ -452,19 +523,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (!pendingMalus) return state;
       const { playerId, amount } = pendingMalus;
       const target = players.find((p) => p.id === targetId);
-      const resolved = players.map((p) => {
-        if (p.id === playerId) return { ...p, goulees: Math.max(0, p.goulees - amount) };
-        if (p.id === targetId) return { ...p, goulees: p.goulees + amount };
-        return p;
-      });
+      const giver = players.find((p) => p.id === playerId);
+      const resolved = players.map((p) => (p.id === targetId ? { ...p, goulees: p.goulees + amount } : p));
       return {
         ...state,
         pendingMalus: null,
         players: resolved,
         reveal: {
           kind: "negative",
-          title: "Case malus",
-          body: `Donne ${amount} goulée${amount > 1 ? "s" : ""} à ${target ? characterName(target) : "un adversaire"}.`,
+          title: "À distribuer",
+          body: `${giver?.name} donne ${goulees(amount)} à ${target ? characterName(target) : "un adversaire"}.`,
         },
       };
     });
@@ -489,7 +557,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         return {
           ...state,
           pendingPowerChoice: null,
-          players: updated,
+          playersAfterReveal: updated,
           powerResult: {
             kind: "info",
             title: "Pouvoir de Corentin",
@@ -503,50 +571,18 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   dismissReveal: () => {
-    set((state) => {
-      if (state.winnerId) return { ...state, reveal: null };
-      if (!state.reveal) return state;
-
-      const nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
-      const nextPlayer = state.players[nextIndex];
-
-      if (nextPlayer.isDead) {
-        return {
-          ...state,
-          currentPlayerIndex: nextIndex,
-          reveal: {
-            kind: "info",
-            title: "Élimination",
-            body: `${characterName(nextPlayer)} est éliminé et ne joue plus.`,
-            image: getCharacter(nextPlayer.characterId)?.image,
-          },
-        };
-      }
-
-      const nextChar = getCharacter(nextPlayer.characterId);
-      const turnsPlayed = (nextPlayer.turnsPlayed ?? 0) + 1;
-      const loicSkip = nextChar?.id === "loic" && turnsPlayed % 4 === 0;
-      const eventSkip = !!nextPlayer.skipNextTurn;
-      const players = state.players.map((p) => (p.id === nextPlayer.id ? { ...p, turnsPlayed, skipNextTurn: false } : p));
-
-      if (loicSkip || eventSkip) {
-        return {
-          ...state,
-          players,
-          currentPlayerIndex: nextIndex,
-          reveal: {
-            kind: "info",
-            title: loicSkip ? "Pouvoir de Loïc" : "Tour passé",
-            body: loicSkip
-              ? "« Tu veux pas t'inscrire à la croisade Hyrox ? » — Faut se coucher avant 18h pour bien récupérer. Loïc passe son tour."
-              : `${characterName(nextPlayer)} passe son tour.`,
-            image: loicSkip ? nextChar?.image : undefined,
-          },
-        };
-      }
-
-      return { ...state, reveal: null, currentPlayerIndex: nextIndex, players };
-    });
+    const { reveal, winnerId, players, playersAfterReveal } = get();
+    if (winnerId) {
+      set({ reveal: null });
+      return;
+    }
+    if (!reveal) return;
+    if (!playersAfterReveal) {
+      set(nextTurn);
+      return;
+    }
+    set({ reveal: null, playersAfterReveal: null, players: playersAfterReveal, isResolving: true });
+    schedule(() => set((state) => nextTurn({ ...state, isResolving: false })), walkTime(players, playersAfterReveal));
   },
 
   /**
@@ -568,7 +604,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       const p = state.players[state.currentPlayerIndex];
       const c = getCharacter(p.characterId);
       if (state.isRolling || state.isResolving || state.reveal || state.pendingMalus || state.pendingPowerChoice || state.powerResult) return state;
-      if (!isPowerReady(p, c)) return state;
+      if (!hasUsablePower(c, state.players) || !isPowerReady(p, c)) return state;
       canUse = true;
       player = p;
       character = c;
@@ -591,16 +627,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
 
     if (character.id === "jules" || character.id === "erwann") {
-      const opponentId = character.id === "jules" ? "erwann" : "jules";
-      const opponent = alive(players).find((p) => p.characterId === opponentId);
+      const opponent = duelRival(character, players);
       if (!opponent) return;
       const mine = rollTwoDice();
       const theirs = rollTwoDice();
-      let updated = players;
+      let updated: Player[] | null = null;
       let body: string;
       if (mine > theirs) {
         const myPosition = player.position;
-        updated = updated.map((p) => {
+        updated = players.map((p) => {
           if (p.id === player.id) return { ...p, position: opponent.position };
           if (p.id === opponent.id) return { ...p, position: myPosition };
           return p;
@@ -611,7 +646,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       } else {
         body = `Égalité (${mine} partout) ! Rien ne se passe.`;
       }
-      set({ players: updated, powerResult: { kind: "info", title: "Duel de dés", body, image: character.image } });
+      set({ playersAfterReveal: updated, powerResult: { kind: "info", title: "Duel de dés", body, image: character.image } });
       return;
     }
 
@@ -619,15 +654,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       const others = alive(players).filter((p) => p.id !== player.id);
       const leader = others.reduce((a, b) => (b.position > a.position ? b : a), others[0]);
       const nextAvailableAtTurn = (player.turnsPlayed ?? 0) + CESSOU_POWER_COOLDOWN_TURNS;
-      let updated = players.map((p) => (p.id === player.id ? { ...p, powerAvailableAtTurn: nextAvailableAtTurn } : p));
+      const recharging = players.map((p) => (p.id === player.id ? { ...p, powerAvailableAtTurn: nextAvailableAtTurn } : p));
+      let updated: Player[] | null = null;
       let body: string;
       if (!leader || leader.position <= player.position) {
         body = "Céssou est déjà en tête (ou à égalité) — rien ne se passe.";
       } else {
-        updated = updated.map((p) => (p.id === leader.id ? { ...p, position: player.position } : p));
+        updated = recharging.map((p) => (p.id === leader.id ? { ...p, position: player.position } : p));
         body = `${characterName(leader)} est ramené sur la case de Céssou !`;
       }
-      set({ players: updated, powerResult: { kind: "info", title: "Pouvoir de Céssou", body, image: character.image } });
+      set({ players: recharging, playersAfterReveal: updated, powerResult: { kind: "info", title: "Pouvoir de Céssou", body, image: character.image } });
       return;
     }
 
@@ -638,6 +674,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
   },
 
-  dismissPowerResult: () => set({ powerResult: null }),
+  dismissPowerResult: () => {
+    const { powerResult, players, playersAfterReveal } = get();
+    if (!powerResult) return;
+    if (!playersAfterReveal) {
+      set({ powerResult: null });
+      return;
+    }
+    set({ powerResult: null, playersAfterReveal: null, players: playersAfterReveal, isResolving: true });
+    schedule(() => set({ isResolving: false }), walkTime(players, playersAfterReveal));
+  },
   dismissFlavorReveal: () => set({ flavorReveal: null }),
 }));

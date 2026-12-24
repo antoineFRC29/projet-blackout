@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useGameStore, isPowerReady } from "../../state/gameStore";
+import { useGameStore, hasUsablePower, isPowerReady } from "../../state/gameStore";
 import { squares } from "../../data/squares";
 import { generateBoardPoints, defaultBoardConfig } from "../../game/boardGeometry";
 import { getCharacter } from "../../game/characters";
@@ -11,8 +11,7 @@ import { Pawn } from "../Pawn/Pawn";
 import { Die } from "../Die/Die";
 import { TurnBanner } from "./TurnBanner";
 import { CardRevealOverlay } from "../CardReveal/CardRevealOverlay";
-import { MalusChoiceOverlay } from "../Malus/MalusChoiceOverlay";
-import { PowerChoiceOverlay } from "../PowerChoice/PowerChoiceOverlay";
+import { PlayerChoiceOverlay } from "../PlayerChoice/PlayerChoiceOverlay";
 import { CharactersOverlay } from "../Characters/CharactersOverlay";
 import { ConfirmDialog } from "../Confirm/ConfirmDialog";
 import { Logo } from "../Logo/Logo";
@@ -69,17 +68,17 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
   const winner = players.find((p) => p.id === winnerId);
   const currentCharacter = getCharacter(currentPlayer.characterId);
 
+  const hasPower = hasUsablePower(currentCharacter, players);
   const powerReady = isPowerReady(currentPlayer, currentCharacter);
   const powerBusy = isRolling || isResolving || !!reveal || !!winnerId || !!pendingMalus || !!pendingPowerChoice || !!powerResult;
-  const powerDisabled = !currentCharacter?.hasInGamePower || !powerReady || powerBusy;
+  const powerDisabled = !hasPower || !powerReady || powerBusy;
   const basileSquareId = players.find((p) => p.characterId === "basile" && !p.isDead)?.position;
-  const powerLabel = !currentCharacter?.hasInGamePower
-    ? "Pas de pouvoir actif"
-    : powerReady
-      ? "Utiliser le pouvoir"
-      : currentCharacter.id === "cessou"
-        ? `Pouvoir dans ${Math.max(1, (currentPlayer.powerAvailableAtTurn ?? 5) - (currentPlayer.turnsPlayed ?? 0))} tour(s)`
-        : "Pouvoir déjà utilisé";
+  const turnsToPower = Math.max(1, (currentPlayer.powerAvailableAtTurn ?? 5) - (currentPlayer.turnsPlayed ?? 0));
+  const powerLabel = powerReady
+    ? "Pouvoir"
+    : currentCharacter?.id === "cessou"
+      ? `${turnsToPower} tour${turnsToPower > 1 ? "s" : ""}`
+      : "Utilisé";
 
   const bySquare = useMemo(() => {
     const map = new Map<number, typeof players>();
@@ -134,21 +133,22 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
       <header className={styles.header}>
         <div className={styles.topRow}>
           <button type="button" className={styles.roundBtn} onClick={() => setShowCharacters(true)} aria-label="Les personnages">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="9" cy="8" r="3.5" />
-              <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.2 3.2 0 0 1 0 6M18.5 14.8c1.8.8 2.7 2.6 3 5.2" />
+            {/* A knight's helmet. */}
+            <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+              <path d="M12 1.5c-5 1.2-7.5 4.6-7.5 9.500V18l5.700 4.500h3.600l5.700-4.500V11C19.500 6.100 17 2.700 12 1.500ZM6.500 10.500l4.600 1.300v1.900L6.500 12.800ZM17.500 10.500l-4.600 1.300v1.900l4.600-.9ZM8.300 15.800h1.300v3.200l-1.300-1ZM14.400 15.800h1.300v2.200l-1.300 1ZM11.350 15.800h1.300v4.400h-1.300Z" />
             </svg>
           </button>
           <Logo height={40} />
           <button type="button" className={styles.roundBtn} onClick={() => setShowQuitConfirm(true)} aria-label="Quitter la partie">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
+            {/* The tavern door. */}
+            <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+              <path d="M12 1.500C7.300 1.500 4 5 4 9.500V22h16V9.500C20 5 16.700 1.500 12 1.500ZM6 20V9.500c0-2.900 1.900-5.300 4.500-5.900V20ZM13.500 20V3.600c2.600.6 4.500 3 4.500 5.900V20ZM14.600 11.500h1.600v3h-1.600Z" />
             </svg>
           </button>
         </div>
         <TurnBanner
           player={currentPlayer}
-          hasPower={!!currentCharacter?.hasInGamePower}
+          hasPower={hasPower}
           powerDisabled={powerDisabled}
           powerLabel={powerLabel}
           onUsePower={usePower}
@@ -201,8 +201,19 @@ export function BoardScreen({ onEndGame }: BoardScreenProps) {
       <CardRevealOverlay reveal={reveal} onDismiss={dismissReveal} />
       <CardRevealOverlay reveal={powerResult} onDismiss={dismissPowerResult} />
       <CardRevealOverlay reveal={flavorReveal} onDismiss={dismissFlavorReveal} priority />
-      <MalusChoiceOverlay malus={pendingMalus} players={players} onChoose={chooseMalusTarget} />
-      <PowerChoiceOverlay choice={pendingPowerChoice} players={players} onChoose={choosePowerTarget} />
+      <PlayerChoiceOverlay
+        choice={pendingMalus}
+        players={players}
+        question={(name) => `${name} donne ${pendingMalus?.amount} goulée${pendingMalus?.amount === 1 ? "" : "s"} à qui ?`}
+        onChoose={chooseMalusTarget}
+      />
+      <PlayerChoiceOverlay
+        choice={pendingPowerChoice}
+        players={players}
+        question={(name) => `${name} échange sa place avec qui ?`}
+        onBoardOnly
+        onChoose={choosePowerTarget}
+      />
       {winner && <VictoryScreen winner={winner} onNewGame={() => onEndGame(players)} />}
       <CharactersOverlay open={showCharacters} onClose={() => setShowCharacters(false)} />
       <ConfirmDialog

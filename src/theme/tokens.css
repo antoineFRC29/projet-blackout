@@ -37,12 +37,26 @@
   --button-border: 2px solid var(--color-brass-light);
   --button-shadow: 0 0 0 2px #4a2f18, 0 5px 10px rgba(40, 15, 3, 0.45);
 
-  --font-display: "Pirata One", serif;
-  --font-body: "Alegreya Sans", ui-sans-serif, sans-serif;
-  --font-rune: "Pirata One", serif;
+  --font-display: "Almendra", "Alegreya", serif;
+  --font-body: "Alegreya", Georgia, serif;
 
-  --radius-token: 12px;
-  --radius-card: 18px;
+  /* The only six text sizes (the board itself scales with the screen). Inputs stay at md or
+     above: below 16px, iPhones zoom the page when the field gets focus. */
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 18px;
+  --text-lg: 22px;
+  --text-xl: 27px;
+  --text-2xl: 36px;
+
+  /* Cut wood and metal have tight corners; only medallions and tokens are round. */
+  --radius-plate: 4px;
+  --radius-card: 8px;
+
+  /* A dark wooden plate with an engraved brass line. */
+  --plate-bg: linear-gradient(180deg, rgba(44, 27, 15, 0.95), rgba(23, 14, 8, 0.95));
+  --plate-border: 1px solid #8a6a2c;
+  --plate-shadow: inset 0 0 0 3px rgba(12, 7, 3, 0.85), inset 0 0 0 4px rgba(201, 162, 74, 0.28), 0 2px 5px rgba(0, 0, 0, 0.5);
 
   --shadow-token: 0 6px 16px -6px rgba(20, 8, 0, 0.7);
   --shadow-card: 0 22px 48px -14px rgba(0, 0, 0, 0.8);

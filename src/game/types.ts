@@ -10,7 +10,7 @@ export type SquareType =
 export interface Square {
   id: number;
   type: SquareType;
-  /** Goulées gained (positive) or given away (negative). */
+  /** Goulées the player drinks (positive) or hands out to someone else (negative). */
   goulees?: number;
 }
 

@@ -21,6 +21,7 @@ const GAME_KEYS = [
   "pendingMalus",
   "pendingPowerChoice",
   "reveal",
+  "playersAfterReveal",
   "winnerId",
   "pendingDiceBonus",
   "lastMoveTotal",
@@ -94,6 +95,8 @@ function readSession(): (Session & { game: SavedGame | null }) | null {
       roster,
       game: {
         ...game,
+        // Absent from games saved before this field existed.
+        playersAfterReveal: game.playersAfterReveal ?? null,
         reveal: withValidImage(game.reveal),
         powerResult: withValidImage(game.powerResult),
         flavorReveal: withValidImage(game.flavorReveal),

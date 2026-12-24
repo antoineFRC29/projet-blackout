@@ -89,7 +89,8 @@
 }
 
 .amount {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
+  font-weight: 800;
   font-size: calc(28 * var(--u));
   line-height: 1;
 }
@@ -111,7 +112,8 @@
   border: 1px solid var(--label-border, #6e4d23);
   border-radius: calc(6 * var(--u));
   background: var(--label, #f3e6c4);
-  font-family: var(--font-rune);
+  font-family: var(--font-body);
+  font-weight: 800;
   font-size: calc(15 * var(--u));
   line-height: 1.25;
   text-align: center;

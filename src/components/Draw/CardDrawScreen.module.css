@@ -17,7 +17,7 @@
 .progress {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
   color: var(--text-on-ground);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
@@ -64,7 +64,7 @@
 
 .characterName {
   font-family: var(--font-display);
-  font-size: 31px;
+  font-size: var(--text-2xl);
   line-height: 1.2;
   color: var(--color-ink);
 }
@@ -72,7 +72,7 @@
 .divider {
   width: 32px;
   height: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-plate);
   background: var(--ring, var(--color-amber));
   margin: 20px 0 16px;
 }
@@ -80,7 +80,7 @@
 .forLabel {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--text-on-ground);
@@ -91,7 +91,7 @@
 .playerName {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 18.5px;
+  font-size: var(--text-md);
   color: var(--text-on-ground);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
@@ -108,9 +108,9 @@
   max-width: 300px;
   padding: 15px;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: var(--text-lg);
   border: var(--button-border);
-  border-radius: 12px;
+  border-radius: var(--radius-plate);
   background: var(--button-bg);
   box-shadow: var(--button-shadow);
   color: var(--button-text);

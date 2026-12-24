@@ -29,15 +29,15 @@ Played in person, in the same room, during a party/evening — one session, mult
 ## Capabilities and Constraints
 
 **Board squares**, real content transcribed from the creator's `Fichier Cartes/Cases plateau.rtf` (mixed across the board):
-- *Positive:* gain goulées (amount fixed per square, e.g. "7 gorgées" on square 7).
-- *Negative:* give goulées to an opponent of the landing player's choice (a dialog lets them pick who pays; amount fixed per square).
+- *Positive:* the player who lands there drinks that many goulées (amount fixed per square, e.g. 7 on square 7) — confirmed by the creator.
+- *"Donne":* hand out goulées to an opponent of the landing player's choice (a dialog lets them pick who pays; amount fixed per square).
 - *Retour à la case départ:* two squares (1 and 60) send the pawn straight back to the start — no card, an immediate effect.
 - *Action cards:* drawn on landing on one of the board's 11 action squares — real content from `Fichier Cartes/Cartes action et cartes évenements.rtf`, each with a board-movement effect (swap with the last-place player, return to start, jump to a specific square, advance/retreat by a fixed amount, or skip the next turn).
 - *Event cards:* drawn on landing on one of the board's 14 event squares — real content from the same file, resolved entirely between players outside the app (drinking-game-style social prompts); no board effect.
 
 Both decks are drawn like a real card deck (shuffled, no repeats until the deck's exhausted, then reshuffled) rather than a plain random pick each time. The earlier placeholder "Truth cards" square type has been retired outright — the creator's real board has no such squares, so it isn't a mechanic in the shipped game today (could come back later as a distinct feature if wanted).
 
-**Scoring:** a parallel "goulées" track runs alongside board position (bonuses add goulées, maluses give goulées away — a drinking-game term, not a generic point system), adding interaction — but the win condition is strictly "first to reach the final square," independent of goulées. The count is tracked internally throughout but no longer shown on the board screen's player rail — it stopped being legible with more than a couple of players, per the creator.
+**Scoring:** a parallel "goulées" track runs alongside board position (goulées drunk by each player, from "drink" squares and from what others hand out; the word is always "goulée", never "gorgée"), adding interaction — but the win condition is strictly "first to reach the final square," independent of goulées. The count is tracked internally throughout but no longer shown on the board screen's player rail — it stopped being legible with more than a couple of players, per the creator.
 
 **Board length:** 67 squares (id 0 = DÉPART, id 66 = finish), matching the creator's real `Cases plateau.rtf` layout exactly rather than a cycled placeholder pattern.
 

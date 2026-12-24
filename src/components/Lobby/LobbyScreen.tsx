@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Player } from "../../game/types";
 import { createPlayer } from "../../data/players";
 import { characters } from "../../data/characters";
@@ -23,7 +23,14 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
   const [showCharacters, setShowCharacters] = useState(false);
   const [mode, setMode] = useState<CharacterAssignMode>("random");
 
+  const missing = Math.max(0, MIN_PLAYERS - players.length);
   const atCap = players.length >= MAX_PLAYERS;
+
+  // With a long list, keep the name just added in view.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
+  }, [players.length]);
 
   function addPlayer(e: FormEvent) {
     e.preventDefault();
@@ -38,7 +45,7 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
   }
 
   function handleStart() {
-    if (players.length < MIN_PLAYERS) return;
+    if (missing > 0) return;
     onStart(mode === "random" ? assignCharacters(players) : players, mode);
   }
 
@@ -46,40 +53,31 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
     <div className={styles.screen}>
       <header className={styles.header}>
         <Logo variant="sign" />
-        <div className={styles.headerLinks}>
-          <button type="button" className={styles.rulesLink} onClick={() => setShowCharacters(true)}>
-            Les personnages
-          </button>
-        </div>
       </header>
 
-      <div className={styles.body}>
-        {players.length === 0 ? (
-          <p className={styles.empty}>Ajoutez au moins {MIN_PLAYERS} joueurs pour commencer.</p>
-        ) : (
-          <ul className={styles.list}>
-            {players.map((p) => (
-              <li key={p.id} className={styles.row}>
-                <span className={styles.avatar}>{p.name.charAt(0).toUpperCase()}</span>
-                <span className={styles.name}>{p.name}</span>
-                <button
-                  type="button"
-                  className={styles.removeBtn}
-                  onClick={() => removePlayer(p.id)}
-                  aria-label={`Retirer ${p.name}`}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+      {/* Empty, this stretch is where the tavern scene shows; the table fills it from the bottom up. */}
+      <div className={styles.body} ref={bodyRef}>
+        <ul className={styles.list}>
+          {players.map((p) => (
+            <li key={p.id} className={styles.row}>
+              <span className={styles.name}>{p.name}</span>
+              <button type="button" className={styles.removeBtn} onClick={() => removePlayer(p.id)} aria-label={`Retirer ${p.name}`}>
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2 2l8 8M10 2l-8 8" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
+      <footer className={styles.footer}>
         <form className={styles.form} onSubmit={addPlayer}>
           <input
             type="text"
             className={styles.input}
             placeholder={atCap ? "Effectif complet" : "Prénom du joueur"}
+            aria-label="Prénom du joueur"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={atCap}
@@ -89,42 +87,33 @@ export function LobbyScreen({ onStart, initialPlayers = [] }: LobbyScreenProps) 
             Ajouter
           </button>
         </form>
-        {atCap && (
-          <p className={styles.capNote}>
-            {MAX_PLAYERS} personnages sur {MAX_PLAYERS} — effectif maximum atteint.
-          </p>
-        )}
 
-        <div className={styles.modePicker}>
-          <p className={styles.modeLabel}>Attribution des personnages</p>
-          <div className={styles.modeToggle}>
-            <button
-              type="button"
-              className={`${styles.modeBtn} ${mode === "random" ? styles.modeBtnActive : ""}`}
-              onClick={() => setMode("random")}
-            >
-              Tirage au sort
-            </button>
-            <button
-              type="button"
-              className={`${styles.modeBtn} ${mode === "manual" ? styles.modeBtnActive : ""}`}
-              onClick={() => setMode("manual")}
-            >
-              Choix des joueurs
-            </button>
-          </div>
+        <div className={styles.modeToggle} role="group" aria-label="Attribution des personnages">
+          <button
+            type="button"
+            className={`${styles.modeBtn} ${mode === "random" ? styles.modeBtnActive : ""}`}
+            aria-pressed={mode === "random"}
+            onClick={() => setMode("random")}
+          >
+            Persos au hasard
+          </button>
+          <button
+            type="button"
+            className={`${styles.modeBtn} ${mode === "manual" ? styles.modeBtnActive : ""}`}
+            aria-pressed={mode === "manual"}
+            onClick={() => setMode("manual")}
+          >
+            Persos au choix
+          </button>
         </div>
-      </div>
 
-      <footer className={styles.footer}>
-        <button type="button" className={styles.startBtn} disabled={players.length < MIN_PLAYERS} onClick={handleStart}>
-          Commencer la partie
+        <button type="button" className={styles.startBtn} disabled={missing > 0} onClick={handleStart}>
+          {missing > 0 ? `Encore ${missing} joueur${missing > 1 ? "s" : ""}` : "Commencer la partie"}
         </button>
-        <p className={styles.helper}>
-          {players.length < MIN_PLAYERS
-            ? `Encore ${MIN_PLAYERS - players.length} joueur${MIN_PLAYERS - players.length > 1 ? "s" : ""} pour lancer la partie.`
-            : `${players.length} joueur${players.length > 1 ? "s" : ""} prêt${players.length > 1 ? "s" : ""}.`}
-        </p>
+
+        <button type="button" className={styles.rosterLink} onClick={() => setShowCharacters(true)}>
+          Voir les {characters.length} personnages
+        </button>
       </footer>
 
       <CharactersOverlay open={showCharacters} onClose={() => setShowCharacters(false)} />
