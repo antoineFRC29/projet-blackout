@@ -126,6 +126,16 @@
   border-radius: var(--radius-plate);
 }
 
+/* Room is kept for the text, so nothing jumps when the scene ends. */
+.parchment > * {
+  transition: opacity 0.25s;
+}
+
+.parchment.waiting > * {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .seal {
   width: 62px;
   height: 62px;

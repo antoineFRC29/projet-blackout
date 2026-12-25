@@ -37,10 +37,10 @@
   width: 100%;
   max-width: 400px;
   min-height: 50px;
-  border: var(--plate-border);
-  border-radius: var(--radius-plate);
-  background: var(--plate-bg);
-  box-shadow: var(--plate-shadow);
+  border: none;
+  border-radius: 6px;
+  background: var(--button-bg-quiet);
+  box-shadow: var(--button-shadow);
   color: var(--color-brass-light);
   font-size: var(--text-md);
   font-weight: 700;

@@ -35,6 +35,7 @@
   /* Leather in a bronze rim (tools/build-board-art.py controls); the rim is part of the picture. */
   --button-bg: url("../assets/button-red.webp") center / 100% 100% no-repeat;
   --button-bg-event: url("../assets/button-blue.webp") center / 100% 100% no-repeat;
+  --button-bg-quiet: url("../assets/button-quiet.webp") center / 100% 100% no-repeat;
   --button-text: #fff0c8;
   --button-text-shadow: 0 -1px 1px rgba(20, 4, 0, 0.9), 0 2px 5px rgba(20, 4, 0, 0.8);
   --button-shadow: 0 5px 10px rgba(20, 8, 2, 0.5);

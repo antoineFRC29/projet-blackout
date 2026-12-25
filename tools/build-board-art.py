@@ -558,7 +558,7 @@ def build_controls():
         return im
 
     # Leather in a bronze rim: red everywhere, blue on Event cards, and a small one for the power button.
-    for name, size, field in (("red", (1080, 174), (118, 26, 19)), ("blue", (1080, 174), (30, 64, 104)), ("power", (210, 168), (118, 26, 19))):
+    for name, size, field in (("red", (1080, 174), (118, 26, 19)), ("blue", (1080, 174), (30, 64, 104)), ("quiet", (1080, 174), (50, 31, 18)), ("power", (210, 168), (118, 26, 19))):
         art, mask = plaque(*size, 16, 18 if name != "power" else 12, (134, 97, 52), field, 5)
         art.putalpha(mask)
         art.save(f"src/assets/button-{name}.webp", quality=84, method=6)

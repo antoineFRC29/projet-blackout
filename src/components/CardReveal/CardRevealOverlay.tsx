@@ -2,6 +2,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Reveal } from "../../game/types";
 import { getCharacter } from "../../game/characters";
 import { useTapGuard } from "../../hooks/useTapGuard";
+import { MomentScene } from "../Moments/MomentScene";
+import { useMoment } from "../Moments/useMoment";
 import cardAction from "../../assets/board/card-action.webp";
 import cardEvent from "../../assets/board/card-event.webp";
 import styles from "./CardRevealOverlay.module.css";
@@ -43,7 +45,11 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
   // amounts, "retour à la case départ") stays plain — no card justifies a picture there.
   const deck = reveal && !reveal.image ? decks[reveal.kind] : undefined;
   const mover = reveal?.move ? getCharacter(reveal.move.characterId) : undefined;
-  const guard = useTapGuard(reveal);
+  // A duel or a death is acted out first; its text and button wait for the end, or for a tap.
+  const moment = reveal?.moment;
+  const onStage = moment && moment.kind !== "home";
+  const { step, done, finish } = useMoment(reveal);
+  const guard = useTapGuard(done ? reveal : null);
 
   return (
     <AnimatePresence>
@@ -62,7 +68,8 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
             exit={{ y: 12, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className={styles.inner}>
+            <div className={styles.inner} onClick={done ? undefined : finish}>
+              {onStage && <MomentScene key={reveal.body} moment={moment} step={step} />}
               {deck && (
                 <>
                   <div
@@ -81,8 +88,12 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
               )}
               {reveal.image && <img src={reveal.image} alt="" className={styles.portrait} />}
 
-              <div className={styles.parchment}>
-                {!deck && !reveal.image && <Seal kind={reveal.kind} />}
+              <div className={`${styles.parchment} ${done ? "" : styles.waiting}`}>
+                {moment?.kind === "home" ? (
+                  !deck && <MomentScene moment={moment} step={step} />
+                ) : (
+                  !deck && !reveal.image && !moment && <Seal kind={reveal.kind} />
+                )}
                 <h2 className={`${styles.title} ${sizeClass(reveal.title, 18, 40)}`}>{reveal.title}</h2>
                 {deck && reveal.kind === "event" && (
                   <svg className={styles.divider} viewBox="0 0 150 12" aria-hidden="true">
@@ -91,6 +102,7 @@ export function CardRevealOverlay({ reveal, onDismiss, priority }: CardRevealOve
                   </svg>
                 )}
                 <p className={`${styles.body} ${sizeClass(reveal.body, 45, 110)}`}>{reveal.body}</p>
+                {deck && moment?.kind === "home" && <MomentScene moment={moment} step={step} />}
                 {reveal.move && (
                   <div className={styles.move} role="img" aria-label={`Le pion passe de la case ${reveal.move.from} à la case ${reveal.move.to}`}>
                     {mover && <img src={mover.token} alt="" />}

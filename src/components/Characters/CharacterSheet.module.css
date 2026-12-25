@@ -52,18 +52,26 @@
 .close {
   min-height: 52px;
   padding: 0;
-  border: var(--plate-border);
-  border-radius: var(--radius-plate);
-  background: var(--plate-bg);
-  box-shadow: var(--plate-shadow);
+  border: none;
+  border-radius: 6px;
+  background: var(--button-bg-quiet);
+  box-shadow: var(--button-shadow);
   color: var(--color-brass-light);
   font-size: var(--text-md);
   font-weight: 700;
 }
 
+/* The same brass plate as the "+" of the register. */
 .arrow {
   display: grid;
   place-items: center;
+  background: url("../../assets/plate-add.webp") center / 100% 100% no-repeat;
+  color: var(--color-ink);
+}
+
+.arrow:active,
+.close:active {
+  transform: translateY(1px);
 }
 
 .arrow:last-child {

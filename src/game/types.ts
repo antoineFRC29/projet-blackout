@@ -79,7 +79,21 @@ export interface EventCard {
  *  a skipped turn, an elimination — none of which have a card to show. */
 export type RevealKind = "action" | "event" | "positive" | "negative" | "info";
 
+/** A big moment, acted out on its card before the text is read (see components/Moments). */
+export type Moment =
+  | { kind: "duel"; sides: [DuelSide, DuelSide] }
+  | { kind: "death"; characterId: string }
+  | { kind: "home"; characterId: string | null; from: number };
+
+export interface DuelSide {
+  characterId: string;
+  dice: [number, number];
+}
+
 export interface Reveal {
+  moment?: Moment;
+  /** Another card to show as soon as this one is dismissed, before the turn goes on. */
+  then?: Reveal;
   /** Set when an Action card moved the pawn: shown on the card as "from → to". */
   move?: { from: number; to: number; characterId: string | null };
   kind: RevealKind;

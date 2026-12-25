@@ -64,8 +64,12 @@ function walkTime(before: Player[], after: Player[]): number {
   return squaresCrossed === 0 ? 0 : Math.min(squaresCrossed * HOP_DURATION_MS, MAX_WALK_MS) + WALK_BUFFER_MS;
 }
 
-function rollTwoDice(): number {
-  return 1 + Math.floor(Math.random() * 6) + (1 + Math.floor(Math.random() * 6));
+function rollTwoDice(): [number, number] {
+  return [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+}
+
+function deathReveal(body: string): Reveal {
+  return { kind: "negative", title: "Antonin Sans-Frein", body, moment: { kind: "death", characterId: "antonin" } };
 }
 
 function alive(players: Player[]): Player[] {
@@ -194,7 +198,7 @@ function applyActionCardEffect(
       const raw = updated.position + card.effect.amount;
       if (character?.id === "antonin" && raw > lastSquareId) {
         updated.isDead = true;
-        extra = "Score dépassé — votre personnage meurt.";
+        extra = "Score dépassé…";
       } else if (raw === lastSquareId) {
         // A card never wins the game: arriving exactly on the finish is reserved for a dice
         // roll, so the pawn stops one square short instead of ending the game on a card.
@@ -252,7 +256,7 @@ function resolveSquare(
     }
     case "returnToStart":
       updated.position = 0;
-      reveal = { kind: "info", title: "Retour à la case départ", body: "Vous retournez à la case départ !" };
+      reveal = { kind: "info", title: "Retour à la case départ", body: "Vous retournez à la case départ !", moment: { kind: "home", characterId: updated.characterId, from: square.id } };
       break;
     case "event": {
       if (eventCard) {
@@ -269,8 +273,10 @@ function resolveSquare(
           kind: "action",
           title: `« ${actionCard.title} »`,
           body: result.extra ? `${actionCard.text} ${result.extra}` : actionCard.text,
+          moment: actionCard.effect.kind === "returnToStart" ? { kind: "home", characterId: updated.characterId, from: square.id } : undefined,
+          then: updated.isDead ? deathReveal("Il a dépassé l'arrivée : votre personnage meurt.") : undefined,
           move:
-            updated.position === square.id
+            updated.position === square.id || actionCard.effect.kind === "returnToStart"
               ? undefined
               : { from: square.id, to: updated.position, characterId: updated.characterId },
         };
@@ -459,12 +465,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           set({
             isResolving: false,
             players: withDeath,
-            reveal: {
-              kind: "negative",
-              title: "Antonin Sans-Frein",
-              body: "Score dépassé, pas d'atterrissage exact sur la dernière case — votre personnage meurt.",
-              image: character?.image,
-            },
+            reveal: deathReveal("Score dépassé, pas d'atterrissage exact sur la dernière case : votre personnage meurt."),
           });
           return;
         }
@@ -584,6 +585,10 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
     if (!reveal) return;
+    if (reveal.then) {
+      set({ reveal: reveal.then });
+      return;
+    }
     if (!playersAfterReveal) {
       set(nextTurn);
       return;
@@ -636,8 +641,10 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (character.id === "jules" || character.id === "erwann") {
       const opponent = duelRival(character, players);
       if (!opponent) return;
-      const mine = rollTwoDice();
-      const theirs = rollTwoDice();
+      const myDice = rollTwoDice();
+      const theirDice = rollTwoDice();
+      const mine = myDice[0] + myDice[1];
+      const theirs = theirDice[0] + theirDice[1];
       let updated: Player[] | null = null;
       let body: string;
       if (mine > theirs) {
@@ -653,7 +660,21 @@ export const useGameStore = create<GameState>((set, get) => ({
       } else {
         body = `Égalité (${mine} partout) ! Rien ne se passe.`;
       }
-      set({ playersAfterReveal: updated, powerResult: { kind: "info", title: "Duel de dés", body, image: character.image } });
+      set({
+        playersAfterReveal: updated,
+        powerResult: {
+          kind: "info",
+          title: "Duel de dés",
+          body,
+          moment: {
+            kind: "duel",
+            sides: [
+              { characterId: character.id, dice: myDice },
+              { characterId: opponent.characterId!, dice: theirDice },
+            ],
+          },
+        },
+      });
       return;
     }
 

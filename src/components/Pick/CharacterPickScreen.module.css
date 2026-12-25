@@ -30,11 +30,9 @@
   margin: 0 auto;
   border: none;
   background: none;
-  color: var(--text-on-ground);
+  color: var(--color-brass-light);
   font-size: var(--text-sm);
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .body {

@@ -154,6 +154,32 @@ export function playCoins() {
   vibrate(16);
 }
 
+/** Two blades meeting. */
+export function playClash() {
+  burst(0, 5200, 2600, 0.09, 0.5, 1.5);
+  [1430, 2210, 3170, 4480].forEach((f, i) => tone(0, f, f * 0.985, 0.7 - i * 0.12, 0.1 - i * 0.018, "triangle"));
+  vibrate([30, 30, 50]);
+}
+
+/** Parchment ripping, then the bell tolls. */
+export function playDeath() {
+  for (let i = 0; i < 9; i++) burst(i * 0.035, 2600 + (i % 3) * 700, 1500, 0.05, 0.4, 1.4);
+  for (const at of [0.35, 1.5]) {
+    [147, 294, 352, 441, 588].forEach((f, i) => tone(at, f, f * 0.997, 2 - i * 0.28, 0.24 - i * 0.04));
+  }
+  vibrate([90, 60, 200]);
+}
+
+/** A wooden token tumbling down and coming to rest. */
+export function playFall() {
+  [0.12, 0.3, 0.46, 0.6, 0.72, 0.83].forEach((at, i) => {
+    tone(at, 460 - i * 55, 130, 0.07, 0.3, "triangle");
+    burst(at, 1400, 600, 0.03, 0.18, 2);
+  });
+  tone(0.95, 130, 70, 0.22, 0.45);
+  vibrate([12, 80, 12, 70, 12, 60, 40]);
+}
+
 /** A short horn call. */
 export function playVictory() {
   const calls: [number, number, number][] = [

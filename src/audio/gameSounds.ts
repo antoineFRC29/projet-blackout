@@ -19,7 +19,8 @@ export function startGameSounds() {
     if (state.winnerId && !before.winnerId) playVictory();
 
     const shown = state.reveal !== before.reveal ? state.reveal : state.powerResult !== before.powerResult ? state.powerResult : null;
-    if (shown) {
+    // A big moment plays its own sounds, in step with its scene.
+    if (shown && !shown.moment) {
       if (shown.image || shown.kind === "action" || shown.kind === "event" || shown.kind === "info") playCard();
       else if (shown.kind === "positive") playDrink();
       else playCoins();
