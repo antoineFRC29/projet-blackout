@@ -8,6 +8,10 @@ const STEPS: Record<Moment["kind"], number[]> = {
   duel: [650, 1500, 2350],
   // The card tears, the verdict.
   death: [700, 1500],
+  // The chain flies, the token is dragged back, the verdict.
+  pull: [650, 1050, 2000],
+  // The portraits trade places, the verdict.
+  swap: [700, 1750],
   home: [],
 };
 

@@ -170,6 +170,38 @@ export function playDeath() {
   vibrate([90, 60, 200]);
 }
 
+/** A chain running out, then its hook biting. */
+export function playChain() {
+  for (let i = 0; i < 9; i++) {
+    tone(i * 0.035, 2100 + (i % 3) * 420, 1900, 0.05, 0.09, "triangle");
+    burst(i * 0.035, 4200, 3000, 0.025, 0.2, 3);
+  }
+  tone(0.36, 620, 540, 0.3, 0.22, "triangle");
+  burst(0.36, 3000, 1200, 0.06, 0.5, 1.5);
+  vibrate([12, 20, 12, 20, 12, 60, 45]);
+}
+
+/** Something heavy dragged over cobbles. */
+export function playDrag() {
+  for (let i = 0; i < 8; i++) {
+    burst(i * 0.085, 700 + (i % 2) * 260, 380, 0.09, 0.42, 1.2);
+    tone(i * 0.085, 1700 + (i % 3) * 300, 1600, 0.04, 0.05, "triangle");
+  }
+  tone(0.72, 170, 80, 0.2, 0.42);
+  vibrate([25, 45, 25, 45, 25, 45, 60]);
+}
+
+/** Two picture frames swept off the wall and hung back. */
+export function playSwap() {
+  burst(0, 500, 1900, 0.35, 0.4, 0.9);
+  burst(0.3, 1900, 500, 0.35, 0.35, 0.9);
+  for (const at of [0.78, 0.86]) {
+    tone(at, 300, 150, 0.09, 0.34, "triangle");
+    burst(at, 1500, 700, 0.03, 0.25, 2);
+  }
+  vibrate([15, 700, 25, 50, 25]);
+}
+
 /** A wooden token tumbling down and coming to rest. */
 export function playFall() {
   [0.12, 0.3, 0.46, 0.6, 0.72, 0.83].forEach((at, i) => {

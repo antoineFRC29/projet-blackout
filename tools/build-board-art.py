@@ -102,17 +102,71 @@ def toast():
     return im.convert("RGB")
 
 
-def shield(ev):
-    """The fallen knight's shield, lifted out of the mud."""
-    x0, y0, k = 578, 830, 5
-    im = ev.crop((x0, y0, 760, 942))
-    im = im.resize((im.width * k, im.height * k), Image.LANCZOS)
-    m = Image.new("L", im.size, 0)
-    outline = [(588, 879), (609, 856), (635, 840), (662, 844), (692, 854), (716, 872), (735, 893), (748, 926), (741, 932), (712, 929), (686, 923), (660, 912), (633, 902), (606, 890)]
-    ImageDraw.Draw(m).polygon([((x - x0) * k, (y - y0) * k) for x, y in outline], fill=255)
-    out = Image.new("RGB", im.size, "white")
-    out.paste(im, (0, 0), m.filter(ImageFilter.GaussianBlur(3)))
-    return ImageOps.expand(out, 50, "white")
+def vials():
+    """Three sorcerer's flasks: turned solids, shaded like glass, with ink outlines and hatching."""
+    w, h = 1000, 720
+    im = Image.new("L", (w, h), 255)
+    px = im.load()
+    flasks = (
+        # centre, base, outline as (height above the base, radius), liquid level, tone
+        (166, 655, [(0, 138), (16, 156), (72, 148), (180, 98), (276, 50), (314, 41), (396, 41), (410, 53), (427, 53)], 150, 0.85),
+        (832, 660, [(0, 108), (15, 128), (154, 130), (215, 118), (256, 59), (307, 51), (322, 69), (343, 69)], 170, 0.95),
+        (500, 670, [(0, 60), (10, 88), (50, 142), (110, 166), (170, 158), (226, 118), (268, 60), (300, 44), (430, 40), (444, 54), (460, 54)], 158, 0.62),
+    )
+    for cx, base, outline, level, tone in flasks:
+        for (h0, r0), (h1, r1) in zip(outline, outline[1:]):
+            for q in range(h0, h1):
+                t = (q - h0) / (h1 - h0)
+                r = r0 + (r1 - r0) * (t * t * (3 - 2 * t))
+                slope = (r1 - r0) / (h1 - h0)
+                y = base - q
+                for x in range(int(cx - r), int(cx + r) + 1):
+                    u = max(-1, min(1, (x - cx) / r))
+                    nz = math.sqrt(1 - u * u)
+                    up = -slope / math.hypot(1, slope)
+                    light = max(0, -0.55 * u + 0.5 * up + 0.6 * nz)
+                    dip = 0.17 * nz
+                    front, back = level - r * dip, level + r * dip
+                    if q < front:
+                        v = 255 * (0.2 + 0.72 * light * (1.15 - tone * 0.55))
+                        # Hatching bent around the belly, on the shaded side only.
+                        if light < 0.62 and math.sin((q + r * dip) * 0.62) > 0.25 + light:
+                            v *= 0.55
+                    elif q < back:
+                        v = 205
+                    else:
+                        v = 238 - 60 * max(0, u) ** 2
+                    if abs(q - front) < 3 or abs(q - back) < 2:
+                        v = 60
+                    # Window light sliding down the left side, a thinner one on the right.
+                    if -0.72 < u < -0.52 and 0.1 < q / outline[-1][0] < 0.86:
+                        v = 255
+                    if 0.7 < u < 0.76 and q < level * 0.8:
+                        v = max(v, 225)
+                    if r * (1 - abs(u)) < 6 * math.hypot(1, slope) ** 0.8:
+                        v = 25
+                    px[x, y] = int(max(0, min(255, v)))
+    d = ImageDraw.Draw(im)
+    for cx, base, outline, level, _ in flasks:
+        top, r = base - outline[-1][0], outline[-1][1]
+        d.ellipse((cx - outline[0][1], base - 9, cx + outline[0][1], base + 7), fill=40)
+        d.ellipse((cx - r, top - 10, cx + r, top + 10), fill=225, outline=25, width=5)
+        for _ in range(9):
+            b = rnd.uniform(5, 13)
+            bx, by = cx + rnd.uniform(-0.5, 0.5) * outline[2][1], base - rnd.uniform(0.15, 0.85) * level
+            d.ellipse((bx - b, by - b, bx + b, by + b), fill=235, outline=40, width=3)
+    # Corks in the two side flasks; the tall one is left open and smokes.
+    for cx, top, r in ((166, 655 - 427, 37), (832, 660 - 343, 49)):
+        d.polygon([(cx - r, top + 4), (cx - r - 6, top - 46), (cx + r + 6, top - 46), (cx + r, top + 4)], fill=170, outline=25, width=5)
+        d.ellipse((cx - r - 6, top - 56, cx + r + 6, top - 36), fill=215, outline=25, width=5)
+        for _ in range(16):
+            x, y = cx + rnd.uniform(-r, r), top - rnd.uniform(4, 34)
+            d.line((x, y, x + rnd.uniform(3, 9), y + 2), fill=60, width=3)
+    for k, (amp, lean) in enumerate(((26, 40), (18, -26), (30, 10))):
+        pts = [(500 + (k - 1) * 13 + lean * t + amp * t * math.sin(t * 7 + k * 2), 200 - t * 185) for t in (i / 40 for i in range(41))]
+        d.line(pts, fill=95, width=6, joint="curve")
+    im = im.filter(ImageFilter.GaussianBlur(1.2)).convert("RGB")
+    return ImageOps.expand(im, 30, "white")
 
 
 # ---------------------------------------------------------------- road
@@ -271,15 +325,12 @@ def build_map():
     vi(ac, (112, 292, 212, 392), 104, 102, 6)
     v("boiteux", (590, 380, 775, 660), 84, 262, 6)
     put(engrave(ev, (118, 345, 748, 1015), 366, fade=(0.07, 0.1, 0.07, 0.09)), 183, 1252)
-    v("antonin", (560, 760, 800, 990), 106, 104, 10)
-    v("antonin", (60, 650, 260, 980), 76, 262, 10)
-    v("damien", (90, 235, 300, 590), 76, 100, 11)
+    # Rows 40-43, 46-47 and 50-51 are left bare on purpose: the creator found the map too busy.
     vi(toast(), None, 128, 256, 11)
-    v("lucien", (90, 700, 330, 970), 108, 256, 12)
     vi(ev, (546, 484, 622, 566), 100, 104, 12)
-    # Sculpted and lit by tools/dragon.c, then engraved like the paintings.
-    put(engrave(Image.open("tools/dragon.png").convert("RGB"), (150, 20, 1160, 930), 134, tone=0.42, fade=(0.02, 0.02, 0.02, 0.13), strength=0.66), 213, gap_y(13) + 4)
-    vi(shield(ev), None, 150, 250, 14)
+    v("lucien", (90, 700, 330, 970), 108, 256, 13)
+    flasks = vials()
+    put(engrave(flasks, (0, 0, *flasks.size), 142, tone=0.5, fade=(0.01, 0.06, 0.01, 0.01), strength=0.74), 252, gap_y(14) + 1)
     put(engrave(ev, (300, 125, 748, 388), 366, fade=(0.08, 0.1, 0.08, 0.12), strength=0.7), 183, 2200)
 
     canvas = Image.new("RGBA", ink.size, (*INK, 0))
@@ -287,7 +338,7 @@ def build_map():
     # Tankard rings left on the paper. No red wine: the creator wants the drawings colourless.
     stains = Image.new("L", ink.size, 0)
     d = ImageDraw.Draw(stains)
-    for x, y, r, a in ((300, 1000, 30, 90), (64, 1500, 26, 80), (180, 1690, 32, 70), (306, 1880, 27, 80), (60, 2130, 24, 70), (30, 640, 22, 60)):
+    for x, y, r, a in ((300, 1000, 30, 90), (64, 1500, 26, 80), (180, 1690, 32, 70), (60, 2130, 24, 70), (30, 640, 22, 60)):
         mug_ring(d, x, y, r, a)
     st = Image.new("RGBA", ink.size, (110, 66, 22, 0))
     st.putalpha(stains.filter(ImageFilter.GaussianBlur(1.4)))

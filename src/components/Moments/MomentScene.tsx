@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { useEffect } from "react";
-import { playClash, playDeath, playDice, playFall } from "../../audio/sound";
+import { playChain, playClash, playDeath, playDice, playDrag, playFall, playSwap } from "../../audio/sound";
 import { getCharacter } from "../../game/characters";
-import type { DuelSide, Moment } from "../../game/types";
+import type { DuelSide, Moment, SwapSide } from "../../game/types";
 import { Cube } from "../Die/Cube";
 import startArt from "../../assets/board/square-start.webp";
 import swordsArt from "../../assets/board/square-action.webp";
@@ -18,6 +18,8 @@ interface MomentSceneProps {
 export function MomentScene({ moment, step }: MomentSceneProps) {
   if (moment.kind === "duel") return <Duel sides={moment.sides} step={step} />;
   if (moment.kind === "death") return <Death characterId={moment.characterId} torn={step >= 1} />;
+  if (moment.kind === "pull") return <Pull {...moment} step={step} />;
+  if (moment.kind === "swap") return <Swap sides={moment.sides} swapped={step >= 1} />;
   return <Home characterId={moment.characterId} from={moment.from} />;
 }
 
@@ -89,6 +91,106 @@ function Death({ characterId, torn }: { characterId: string; torn: boolean }) {
           animate={torn ? { x: i ? "13%" : "-13%", y: i ? "7%" : "3%", rotate: i ? 9 : -7 } : { x: 0, y: 0, rotate: 0 }}
           transition={{ duration: 0.7, ease: [0.2, 0.8, 0.3, 1] }}
         />
+      ))}
+    </div>
+  );
+}
+
+interface PullProps {
+  characterId: string;
+  targetId: string | null;
+  from: number;
+  to: number;
+  step: number;
+}
+
+/** Céssou's chain flies to the leader's token and drags it back to his square. */
+function Pull({ characterId, targetId, from, to, step }: PullProps) {
+  const puller = getCharacter(characterId);
+  const target = getCharacter(targetId);
+  useEffect(() => {
+    if (step === 1) playChain();
+    else if (step === 2) playDrag();
+  }, [step]);
+
+  const caught = step >= 2;
+  // Both start from the far square, so the chain is taut even if a slow phone skipped its flight.
+  const drag = { duration: 0.75, ease: [0.5, 0, 0.3, 1] as const };
+
+  return (
+    <div className={styles.pull} role="img" aria-label={`${puller?.name} ramène ${target?.name} de la case ${from} à la case ${to}`}>
+      <motion.div
+        className={styles.puller}
+        style={{ backgroundImage: `url(${puller?.image})` }}
+        initial={{ scale: 1.12 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      />
+      <div className={styles.lane}>
+        <svg className={styles.road} viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 10H300" />
+        </svg>
+        <span className={styles.from} style={{ left: "17%" }}>
+          {to}
+        </span>
+        <span className={styles.from}>{from}</span>
+        <motion.span
+          className={styles.chain}
+          initial={{ width: "0%" }}
+          animate={{ width: step === 0 ? "0%" : caught ? ["66%", "16%"] : "66%" }}
+          transition={caught ? drag : { duration: 0.3, ease: "easeOut" }}
+        />
+        <img src={puller?.token} alt="" className={styles.token} style={{ left: "17%" }} />
+        <motion.img
+          src={target?.token}
+          alt=""
+          className={styles.token}
+          initial={{ left: "84%", rotate: 0 }}
+          animate={{ left: caught ? ["84%", "34%"] : "84%", rotate: caught ? [0, -16, 10, -12, 0] : 0 }}
+          transition={{ left: drag, rotate: { duration: 0.85 } }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Corentin the portraitist: two framed portraits trade places on the wall. The square numbers stay put. */
+function Swap({ sides, swapped }: { sides: [SwapSide, SwapSide]; swapped: boolean }) {
+  useEffect(() => {
+    if (swapped) playSwap();
+  }, [swapped]);
+
+  const spots = ["27%", "73%"];
+  const move = { duration: 0.85, ease: "easeInOut" as const };
+
+  return (
+    <div className={styles.swap}>
+      {sides.map((side, i) => {
+        const character = getCharacter(side.characterId);
+        const front = i === 0;
+        return (
+          <motion.div
+            key={i}
+            className={styles.painting}
+            style={{ zIndex: front ? 2 : 1 }}
+            role="img"
+            aria-label={character?.name}
+            initial={{ left: spots[i], y: 0, scale: 1, rotate: 0 }}
+            animate={
+              swapped
+                ? { left: spots[1 - i], y: front ? [0, 14, 0] : [0, -16, 0], scale: front ? [1, 1.14, 1] : [1, 0.8, 1], rotate: front ? [0, 7, -3, 0] : [0, -6, 3, 0] }
+                : { left: spots[i], y: 0, scale: 1, rotate: 0 }
+            }
+            transition={move}
+          >
+            <span style={{ backgroundImage: `url(${character?.image})` }} />
+          </motion.div>
+        );
+      })}
+      {sides.map((side, i) => (
+        <span key={i} className={styles.plaque} style={{ left: spots[i] }}>
+          {side.square}
+        </span>
       ))}
     </div>
   );

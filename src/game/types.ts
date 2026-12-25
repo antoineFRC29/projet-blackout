@@ -83,7 +83,16 @@ export type RevealKind = "action" | "event" | "positive" | "negative" | "info";
 export type Moment =
   | { kind: "duel"; sides: [DuelSide, DuelSide] }
   | { kind: "death"; characterId: string }
+  /** The leader is dragged from one square back to another. */
+  | { kind: "pull"; characterId: string; targetId: string | null; from: number; to: number }
+  | { kind: "swap"; sides: [SwapSide, SwapSide] }
   | { kind: "home"; characterId: string | null; from: number };
+
+export interface SwapSide {
+  characterId: string | null;
+  /** The square left to the other one. */
+  square: number;
+}
 
 export interface DuelSide {
   characterId: string;

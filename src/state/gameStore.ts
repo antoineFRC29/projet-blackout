@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActionCard, EventCard, Player, Reveal } from "../game/types";
+import type { ActionCard, EventCard, Moment, Player, Reveal } from "../game/types";
 import { squares } from "../data/squares";
 import { actionCards, eventCards } from "../data/cards";
 import { getCharacter } from "../game/characters";
@@ -570,7 +570,13 @@ export const useGameStore = create<GameState>((set, get) => ({
             kind: "info",
             title: "Pouvoir de Corentin",
             body: `Échange de place avec ${characterName(target)} !`,
-            image: getCharacter(characterId)?.image,
+            moment: {
+              kind: "swap",
+              sides: [
+                { characterId, square: player.position },
+                { characterId: target.characterId, square: target.position },
+              ],
+            },
           },
         };
       }
@@ -685,13 +691,19 @@ export const useGameStore = create<GameState>((set, get) => ({
       const recharging = players.map((p) => (p.id === player.id ? { ...p, powerAvailableAtTurn: nextAvailableAtTurn } : p));
       let updated: Player[] | null = null;
       let body: string;
+      let moment: Moment | undefined;
       if (!leader || leader.position <= player.position) {
         body = "Céssou est déjà en tête (ou à égalité) — rien ne se passe.";
       } else {
         updated = recharging.map((p) => (p.id === leader.id ? { ...p, position: player.position } : p));
         body = `${characterName(leader)} est ramené sur la case de Céssou !`;
+        moment = { kind: "pull", characterId: "cessou", targetId: leader.characterId, from: leader.position, to: player.position };
       }
-      set({ players: recharging, playersAfterReveal: updated, powerResult: { kind: "info", title: "Pouvoir de Céssou", body, image: character.image } });
+      set({
+        players: recharging,
+        playersAfterReveal: updated,
+        powerResult: { kind: "info", title: "Pouvoir de Céssou", body, moment, image: moment ? undefined : character.image },
+      });
       return;
     }
 
